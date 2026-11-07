@@ -29,17 +29,6 @@ public class PoisonSystem : MonoBehaviour
         target.RemoveStatusEffect(StatusEffectType.POISON, 1);
         yield return new WaitForSeconds(0.5f);
 
-        // Poison có thể giết mục tiêu -> phải xử lý chết (Burn hiện chưa làm bước này)
-        if (target.CurrentHealth <= 0)
-        {
-            if (target is EnemyView enemyView)
-            {
-                ActionSystem.Instance.AddReaction(new KillEnemyGA(enemyView));
-            }
-            else
-            {
-                // Game over logic cho Hero (giống DamageSystem)
-            }
-        }
+        // Chết (nếu có) do CombatantView.Died xử lý chung cho mọi nguồn sát thương, kể cả Burn.
     }
 }

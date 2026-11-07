@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -23,6 +23,10 @@ public class ActionSystem : Singleton<ActionSystem>
 
     // ── Action Log ───────────────────────────────────────────────────
     public static List<ActionLog> ActionLogs = new();
+
+    // Bắn MỘT lần khi chuỗi hành động GỐC (do Perform) kết thúc hoàn toàn, sau khi IsPerforming = false.
+    // GameFlowSystem dùng để chốt thắng/thua đúng lúc, không chốt giữa chuỗi.
+    public static event System.Action RootPerformFinished;
     public static int MaxLogs = 50;
 
     public enum LogEntryKind { Header, PRE, PERFORM, POST, REACTION, Footer }
@@ -67,6 +71,7 @@ public class ActionSystem : Singleton<ActionSystem>
             CurrentAction = null;
             CurrentPhase = "";
             OnPerformFinished?.Invoke();
+            RootPerformFinished?.Invoke();
         }));
     }
 

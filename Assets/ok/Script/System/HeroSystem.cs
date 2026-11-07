@@ -24,6 +24,7 @@ public class HeroSystem : Singleton<HeroSystem>
     }
     private void EnemyTurnPostReaction(EnemyTurnGA enemyTurnGA)
     {
+        if (HeroView.IsDead) return; // Hero đã chết: không cháy, không rút bài
         int burnStacks = HeroView.GetStatusEffectStacks(StatusEffectType.BURN);
         if (burnStacks > 0)
         {

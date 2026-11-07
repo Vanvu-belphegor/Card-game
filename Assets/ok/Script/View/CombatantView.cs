@@ -10,11 +10,17 @@ public class CombatantView : MonoBehaviour
     [SerializeField] private StatusEffectsUI statusEffectsUI;
     public int MaxHealth { get; private set; }
     public int CurrentHealth { get; private set; }
+
+    // Chết đúng MỘT lần: Died chỉ bắn khi máu chạm 0 lần đầu, bất kể nguồn sát thương
+    // (đòn đánh, độc, cháy...) vì mọi nguồn đều đi qua Damage().
+    public bool IsDead { get; private set; }
+    public static event System.Action<CombatantView> Died;
     private Dictionary<StatusEffectType, int> statusEffects = new();
 
     protected void SetupBase(int health, Sprite image)
     {
         MaxHealth = CurrentHealth = health;
+        IsDead = false;
         spriteRenderer.sprite = image;
         UpdateHealthText();
     }
@@ -46,6 +52,12 @@ public class CombatantView : MonoBehaviour
         }
         transform.DOShakePosition(0.2f, 0.5f);
         UpdateHealthText();
+
+        if (CurrentHealth <= 0 && !IsDead)
+        {
+            IsDead = true;
+            Died?.Invoke(this);
+        }
     }
 
     public void AddStatusEffect(StatusEffectType type, int stackCount)

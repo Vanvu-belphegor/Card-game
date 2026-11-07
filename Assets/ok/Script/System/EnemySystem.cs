@@ -13,6 +13,7 @@ public class EnemySystem : Singleton<EnemySystem>
         ActionSystem.AttachPerformer<EnemyActionGA>(EnemyActionPerformer);
         ActionSystem.AttachPerformer<AttackHeroGA>(AttackHeroPerformer);
         ActionSystem.AttachPerformer<KillEnemyGA>(KillEnemyPerformer);
+        CombatantView.Died += OnCombatantDied;
     }
     void OnDisable()
     {
@@ -20,6 +21,7 @@ public class EnemySystem : Singleton<EnemySystem>
         ActionSystem.DetachPerformer<EnemyActionGA>();
         ActionSystem.DetachPerformer<AttackHeroGA>();
         ActionSystem.DetachPerformer<KillEnemyGA>();
+        CombatantView.Died -= OnCombatantDied;
     }
     public void Setup(List<EnemyData> enemyDatas)
     {
@@ -27,6 +29,14 @@ public class EnemySystem : Singleton<EnemySystem>
         {
             enemyBoardView.AddEnemy(enemyData);
         }
+    }
+
+    // Đường chết DUY NHẤT của địch: mọi nguồn sát thương đều đi qua CombatantView.Damage
+    // nên cháy, độc, đòn đánh... đều tới đây. (Chạy trong performer đang thực thi nên AddReaction hợp lệ.)
+    private void OnCombatantDied(CombatantView who)
+    {
+        if (who is EnemyView enemy)
+            ActionSystem.Instance.AddReaction(new KillEnemyGA(enemy));
     }
 
     // Performers
@@ -56,6 +66,8 @@ public class EnemySystem : Singleton<EnemySystem>
     {
         EnemyView enemy = enemyActionGA.Enemy;
         if (enemy == null) yield break;
+        // Hero đã chết giữa lượt địch: các địch còn lại không hành động nữa
+        if (HeroSystem.Instance.HeroView.IsDead) yield break;
 
         int burnStacks = enemy.GetStatusEffectStacks(StatusEffectType.BURN);
         if (burnStacks > 0)
@@ -73,7 +85,7 @@ public class EnemySystem : Singleton<EnemySystem>
     {
         EnemyView attacker = attackHeroGA.Attacker;
         // Địch đã chết vì Burn/Poison thì không được đánh nữa
-        if (attacker == null || attacker.CurrentHealth <= 0) yield break;
+        if (attacker == null || attacker.CurrentHealth <= 0 || HeroSystem.Instance.HeroView.IsDead) yield break;
 
         Tween tween = attacker.transform.DOMoveX(attacker.transform.position.x - 1f, 0.15f);
         yield return tween.WaitForCompletion();

@@ -48,18 +48,8 @@ public class DamageSystem : MonoBehaviour
             Destroy(vfx, 2f);
             yield return new WaitForSeconds(0.15f);
 
-            if (target != null && target.CurrentHealth <= 0)
-            {
-                if (target is EnemyView enemyView)
-                {
-                    KillEnemyGA killEnemyGA = new(enemyView);
-                    ActionSystem.Instance.AddReaction(killEnemyGA);
-                }
-                else
-                {
-                    // Do some game over logic here
-                }
-            }
+            // Chết: CombatantView.Died -> EnemySystem tạo KillEnemyGA (một đường duy nhất).
+            // Thắng/thua do GameFlowSystem chốt khi cả chuỗi hành động kết thúc.
         }
     }
 }

@@ -17,6 +17,10 @@ public class CardSelectionSystem : MonoBehaviour
     }
 
     private static CardSelectionSystem instance;
+
+    // Đang mở panel chọn bài. Esc lúc này dùng để HỦY chọn nên GameFlowSystem không được pause.
+    public static bool IsSelecting { get; private set; }
+    public static void ResetState() => IsSelecting = false;
     public static CardSelectionSystem Get()
     {
         if (instance == null) instance = FindObjectOfType<CardSelectionSystem>();
@@ -33,12 +37,14 @@ public class CardSelectionSystem : MonoBehaviour
 
         Session session = new(cam, prefab, options, maxPick);
         session.Build();
+        IsSelecting = true;
         while (!session.Done)
         {
             session.Tick();
             yield return null;
         }
         if (session.Cancelled == false && session.Picked.Count > 0) yield return new WaitForSeconds(0.1f);
+        IsSelecting = false;
         session.Close(result);
     }
 

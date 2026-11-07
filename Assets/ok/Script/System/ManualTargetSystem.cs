@@ -4,6 +4,7 @@ public class ManualTargetSystem : Singleton<ManualTargetSystem>
 {
     [SerializeField] private ArrowView arrowView;
     [SerializeField] private LayerMask targetLayerMask;
+    public bool IsTargeting => arrowView != null && arrowView.gameObject.activeSelf;
     public void StartTargeting(Vector3 startPosition)
     {
         arrowView.gameObject.SetActive(true);

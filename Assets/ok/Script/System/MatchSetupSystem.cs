@@ -24,6 +24,7 @@ public class MatchSetupSystem : MonoBehaviour
                 if (p != null) PerkSystem.Instance.AddPerk(new Perk(p));
         if (perkData != null && (heroData.Perks == null || !heroData.Perks.Contains(perkData)))
             PerkSystem.Instance.AddPerk(new Perk(perkData));
+        if (GameFlowSystem.Instance != null) GameFlowSystem.Instance.BeginMatch();
         DrawCardsGA drawCardsGA = new(5);
         ActionSystem.Instance.Perform(drawCardsGA);
 
