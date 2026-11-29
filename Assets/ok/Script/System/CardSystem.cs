@@ -104,6 +104,10 @@ public class CardSystem : Singleton<CardSystem>
         SpendManaGA spendManaGA = new(playCardGA.Card.Mana);
         ActionSystem.Instance.AddReaction(spendManaGA);
 
+        // Chạy hoạt ảnh của Hero rồi mới để các Effect bên dưới chạy (Effect là reaction nên chỉ chạy sau khi performer này kết thúc)
+        CombatantAnimation heroAnim = HeroSystem.Instance.HeroView.Anim;
+        if (heroAnim != null) yield return heroAnim.PlayForCard(playCardGA.Card);
+
         // Chụp bộ modifier của lá này (loại dùng một lần bị xóa ngay), chỉ có tác dụng cho lần chơi này.
         // Mọi Effect của lá dùng chung một context nên không Effect nào tiêu thụ trùng.
         EffectContext context = new(playCardGA.Card.Modifiers.ConsumeForPlay());

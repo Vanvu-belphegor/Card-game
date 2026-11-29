@@ -6,14 +6,31 @@ using UnityEngine;
 public class EnemySystem : Singleton<EnemySystem>
 {
     [SerializeField] private EnemyBoardView enemyBoardView;
+    // Tất cả địch còn trên bàn (kể cả địch đã chết nhưng chưa được dọn cuối lượt)
     public List<EnemyView> Enemies => enemyBoardView.EnemyViews;
+
+    // Chỉ địch còn sống: dùng cho chọn mục tiêu, lượt địch và điều kiện thắng
+    public List<EnemyView> AliveEnemies
+    {
+        get
+        {
+            List<EnemyView> alive = new();
+            foreach (EnemyView enemy in enemyBoardView.EnemyViews)
+                if (enemy != null && !enemy.IsDead) alive.Add(enemy);
+            return alive;
+        }
+    }
     void OnEnable()
     {
         ActionSystem.AttachPerformer<EnemyTurnGA>(EnemyTurnPerformer);
         ActionSystem.AttachPerformer<EnemyActionGA>(EnemyActionPerformer);
         ActionSystem.AttachPerformer<AttackHeroGA>(AttackHeroPerformer);
         ActionSystem.AttachPerformer<KillEnemyGA>(KillEnemyPerformer);
-        CombatantView.Died += OnCombatantDied;
+        // Địch chết chỉ bị đánh dấu IsDead, tới cuối lượt mới dọn khỏi bàn:
+        //  - PRE  EnemyTurnGA  = cuối lượt người chơi (dọn địch chết do bài)
+        //  - POST EnemyTurnGA  = cuối lượt địch (dọn địch chết do Burn/Poison...)
+        ActionSystem.SubscribeReaction<EnemyTurnGA>(SweepDeadEnemies, ReactionTiming.PRE);
+        ActionSystem.SubscribeReaction<EnemyTurnGA>(SweepDeadEnemies, ReactionTiming.POST);
     }
     void OnDisable()
     {
@@ -21,7 +38,8 @@ public class EnemySystem : Singleton<EnemySystem>
         ActionSystem.DetachPerformer<EnemyActionGA>();
         ActionSystem.DetachPerformer<AttackHeroGA>();
         ActionSystem.DetachPerformer<KillEnemyGA>();
-        CombatantView.Died -= OnCombatantDied;
+        ActionSystem.UnsubscribeReaction<EnemyTurnGA>(SweepDeadEnemies, ReactionTiming.PRE);
+        ActionSystem.UnsubscribeReaction<EnemyTurnGA>(SweepDeadEnemies, ReactionTiming.POST);
     }
     public void Setup(List<EnemyData> enemyDatas)
     {
@@ -31,18 +49,19 @@ public class EnemySystem : Singleton<EnemySystem>
         }
     }
 
-    // Đường chết DUY NHẤT của địch: mọi nguồn sát thương đều đi qua CombatantView.Damage
-    // nên cháy, độc, đòn đánh... đều tới đây. (Chạy trong performer đang thực thi nên AddReaction hợp lệ.)
-    private void OnCombatantDied(CombatantView who)
+    // Dọn các địch đã chết (IsDead) khỏi bàn. Gọi ở cuối lượt, không dọn ngay giữa chuỗi hành động
+    // để tránh đích bị xóa giữa chừng (vd: đang đánh nhiều lần, thêm status, perk...).
+    private void SweepDeadEnemies(EnemyTurnGA enemyTurnGA)
     {
-        if (who is EnemyView enemy)
-            ActionSystem.Instance.AddReaction(new KillEnemyGA(enemy));
+        foreach (EnemyView enemy in new List<EnemyView>(enemyBoardView.EnemyViews))
+            if (enemy != null && enemy.IsDead)
+                ActionSystem.Instance.AddReaction(new KillEnemyGA(enemy));
     }
 
     // Performers
     private IEnumerator EnemyTurnPerformer(EnemyTurnGA enemyTurnGA)
     {
-        foreach (var enemy in enemyBoardView.EnemyViews)
+        foreach (var enemy in AliveEnemies)
         {
             ActionSystem.Instance.AddReaction(new EnemyActionGA(enemy));
         }
@@ -54,7 +73,7 @@ public class EnemySystem : Singleton<EnemySystem>
             ActionSystem.Instance.AddReaction(new ApplyPoisonGA(heroPoison, hero));
 
         // Cuối vòng: giảm Weak/Vulnerable của tất cả
-        foreach (var enemy in enemyBoardView.EnemyViews)
+        foreach (var enemy in AliveEnemies)
             ActionSystem.Instance.AddReaction(new DecayStatusEffectsGA(enemy));
         ActionSystem.Instance.AddReaction(new DecayStatusEffectsGA(hero));
 
@@ -65,7 +84,7 @@ public class EnemySystem : Singleton<EnemySystem>
     private IEnumerator EnemyActionPerformer(EnemyActionGA enemyActionGA)
     {
         EnemyView enemy = enemyActionGA.Enemy;
-        if (enemy == null) yield break;
+        if (enemy == null || enemy.IsDead) yield break;
         // Hero đã chết giữa lượt địch: các địch còn lại không hành động nữa
         if (HeroSystem.Instance.HeroView.IsDead) yield break;
 
@@ -85,7 +104,7 @@ public class EnemySystem : Singleton<EnemySystem>
     {
         EnemyView attacker = attackHeroGA.Attacker;
         // Địch đã chết vì Burn/Poison thì không được đánh nữa
-        if (attacker == null || attacker.CurrentHealth <= 0 || HeroSystem.Instance.HeroView.IsDead) yield break;
+        if (attacker == null || attacker.IsDead || attacker.CurrentHealth <= 0 || HeroSystem.Instance.HeroView.IsDead) yield break;
 
         Tween tween = attacker.transform.DOMoveX(attacker.transform.position.x - 1f, 0.15f);
         yield return tween.WaitForCompletion();

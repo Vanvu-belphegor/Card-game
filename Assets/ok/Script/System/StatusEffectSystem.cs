@@ -18,6 +18,7 @@ public class StatusEffectSystem : MonoBehaviour
     {
         foreach (var target in addStatusEffectGA.Targets)
         {
+            if (target == null || target.IsDead) continue; // không thêm status cho mục tiêu đã chết
             target.AddStatusEffect(addStatusEffectGA.StatusEffectType, addStatusEffectGA.StackCount);
             yield return null; // ADD VFX for adding status effects
         }

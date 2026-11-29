@@ -16,7 +16,7 @@ public enum GameState
 // Chỉ lo LOGIC. Giao diện và Feel nối qua các UnityEvent bên dưới (hoặc event StateChanged trong code).
 //
 // Quy tắc kết thúc (đánh giá MỘT LẦN khi chuỗi hành động gốc kết thúc, không giữa chừng):
-//   - Hết địch                      -> Victory
+//   - Hết địch còn sống             -> Victory
 //   - Hero chết (còn địch)          -> Defeat
 //   - Cả hai cùng xảy ra            -> Victory (Victory ưu tiên)
 public class GameFlowSystem : Singleton<GameFlowSystem>
@@ -60,7 +60,8 @@ public class GameFlowSystem : Singleton<GameFlowSystem>
     {
         if (!matchStarted || IsOver) return;
 
-        bool victory = EnemySystem.Instance != null && EnemySystem.Instance.Enemies.Count == 0;
+        // Địch chết còn đứng trên bàn tới cuối lượt, nên đếm địch CÒN SỐNG
+        bool victory = EnemySystem.Instance != null && EnemySystem.Instance.AliveEnemies.Count == 0;
         bool defeat = HeroSystem.Instance != null
                       && HeroSystem.Instance.HeroView != null
                       && HeroSystem.Instance.HeroView.IsDead;

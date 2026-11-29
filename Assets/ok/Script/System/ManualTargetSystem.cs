@@ -17,7 +17,7 @@ public class ManualTargetSystem : Singleton<ManualTargetSystem>
             && hit.collider != null
             && hit.transform.TryGetComponent(out EnemyView enemyView))
         {
-            return enemyView;
+            return enemyView.IsDead ? null : enemyView; // không cho nhắm địch đã chết
         }
         return null;
     }

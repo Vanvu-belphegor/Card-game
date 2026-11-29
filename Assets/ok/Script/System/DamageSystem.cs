@@ -38,8 +38,8 @@ public class DamageSystem : MonoBehaviour
     {
         foreach (var target in dealDamageGA.Targets)
         {
-            // Chỉ bỏ qua mục tiêu đã bị Destroy (vd: đã chết và bị xóa khỏi bàn)
-            if (target == null) continue;
+            // Bỏ qua mục tiêu đã bị Destroy hoặc đã chết (địch chết còn đứng trên bàn tới cuối lượt)
+            if (target == null || target.IsDead) continue;
 
             int finalDamage = CalculateDamage(dealDamageGA.Amount, dealDamageGA.Caster, target, !dealDamageGA.IncludesStrength);
             target.Damage(finalDamage);

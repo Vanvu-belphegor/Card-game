@@ -8,6 +8,9 @@ public class CombatantView : MonoBehaviour
     [SerializeField] private TMP_Text healthText;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private StatusEffectsUI statusEffectsUI;
+    // Hoạt ảnh (tùy chọn): Hero kéo vào Inspector, Enemy để trống thì bỏ qua.
+    [SerializeField] private CombatantAnimation anim;
+    public CombatantAnimation Anim => anim;
     public int MaxHealth { get; private set; }
     public int CurrentHealth { get; private set; }
 
@@ -49,6 +52,8 @@ public class CombatantView : MonoBehaviour
         {
             CurrentHealth -= remainingDamage;
             if (CurrentHealth < 0) CurrentHealth = 0;
+            // Chỉ giật khi thực sự mất máu (sát thương bị Armor hấp thụ hết thì không)
+            if (anim != null && CurrentHealth > 0) anim.PlayHurt();
         }
         transform.DOShakePosition(0.2f, 0.5f);
         UpdateHealthText();

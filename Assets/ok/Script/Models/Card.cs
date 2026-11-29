@@ -18,6 +18,9 @@ public class Card
     // Phân loại: Type cố định. Nhãn là bản runtime nên có thể thêm/bớt trong trận.
     public CardType Type => data.Type;
 
+    // Tên state hoạt ảnh riêng (để trống = dùng mặc định theo nhãn/Type)
+    public string AnimationOverride => data.AnimationOverride;
+
     // Nhãn lúc chạy = luật theo effect + nhãn tick tay - nhãn loại trừ (xem TagRules.ResolveTags)
     private readonly HashSet<CardTag> tags;
     public IReadOnlyCollection<CardTag> Tags => tags;

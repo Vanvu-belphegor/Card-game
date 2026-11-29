@@ -16,7 +16,9 @@ MonoBehaviour:
   <Mana>k__BackingField: 0
   <Image>k__BackingField: {fileID: 0}
   <Type>k__BackingField: 0
-  <ManualTags>k__BackingField: []
+  <AnimationOverride>k__BackingField: 
+  <ManualTags>k__BackingField:
+  - {fileID: 11400000, guid: ffcb03fa82ad24f4384a300f4f390e70, type: 2}
   <ExcludedTags>k__BackingField: []
   <ManualTargetEffect>k__BackingField:
     rid: -2
@@ -44,4 +46,5 @@ MonoBehaviour:
           cards:
           - {fileID: 11400000, guid: 07241a204341c91459f42435d3ddf2c6, type: 2}
         zones: -1
+        mode: 0
         maxCards: 1

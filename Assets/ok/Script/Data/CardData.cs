@@ -10,6 +10,9 @@ public class CardData : ScriptableObject
     [field: SerializeField] public Sprite Image { get; private set; }
     [field: SerializeField] public CardType Type { get; private set; }
 
+    [Tooltip("Tên state hoạt ảnh riêng của lá này (vd: spellAttack). Để trống = tự chọn theo nhãn rồi theo Type.")]
+    [field: SerializeField] public string AnimationOverride { get; private set; }
+
     [Tooltip("Nhãn thêm bằng tay. Nhãn từ effect đã được thêm TỰ ĐỘNG theo bảng TagRules.")]
     [field: SerializeField] public List<CardTag> ManualTags { get; private set; } = new();
 
