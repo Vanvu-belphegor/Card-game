@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08ad1585102a84143b63fa685d993735, type: 3}
+  m_Name: "ph\u1EA3n c\xF4ng"
+  m_EditorClassIdentifier: 
+  <Description>k__BackingField: " G\xE2y 5 s\xE1t th\u01B0\u01A1ng cho m\u1ED9t k\u1EBB
+    \u0111\u1ECBch ng\u1EABu nhi\xEAn 5 l\u1EA7n. Nh\u1EADn 5 gi\xE1p."
+  <Mana>k__BackingField: 1
+  <Image>k__BackingField: {fileID: 21300000, guid: 7ab74e659e1f0a34d9cfec21c478fc12, type: 3}
+  <Type>k__BackingField: 1
+  <AnimationOverride>k__BackingField: attack
+  <ManualTags>k__BackingField: []
+  <ExcludedTags>k__BackingField: []
+  <ManualTargetEffect>k__BackingField:
+    rid: -2
+  <OtherEffects>k__BackingField:
+  - <TargetMode>k__BackingField:
+      rid: 4428642185406840839
+    <Effect>k__BackingField:
+      rid: 4428642185406840840
+  - <TargetMode>k__BackingField:
+      rid: 4428642185406840841
+    <Effect>k__BackingField:
+      rid: 4428642185406840842
+  - <TargetMode>k__BackingField:
+      rid: 4428642185406840843
+    <Effect>k__BackingField:
+      rid: 4428642185406840844
+  - <TargetMode>k__BackingField:
+      rid: 4428642185406840845
+    <Effect>k__BackingField:
+      rid: 4428642185406840846
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 4428642185406840839
+      type: {class: RandomEnemyTM, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 4428642185406840840
+      type: {class: DealDamageEffect, ns: , asm: Assembly-CSharp}
+      data:
+        damageAmount: 5
+    - rid: 4428642185406840841
+      type: {class: RandomEnemyTM, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 4428642185406840842
+      type: {class: DealDamageEffect, ns: , asm: Assembly-CSharp}
+      data:
+        damageAmount: 5
+    - rid: 4428642185406840843
+      type: {class: RandomEnemyTM, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 4428642185406840844
+      type: {class: DealDamageEffect, ns: , asm: Assembly-CSharp}
+      data:
+        damageAmount: 5
+    - rid: 4428642185406840845
+      type: {class: HeroTM, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 4428642185406840846
+      type: {class: AddStatusEffectEffect, ns: , asm: Assembly-CSharp}
+      data:
+        statusEffectType: 0
+        stackCount: 5

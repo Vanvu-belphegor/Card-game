@@ -25,6 +25,8 @@ public static class CardTagSetup
         ("DealDamageEffect",     new[] { "Damage" }),
         ("DrawCardsEffect",      new[] { "Draw" }),
         ("MultiplyCardPowerEffect", new string[0]), // cố ý không có nhãn
+        ("FindAndDrawCardsEffect",  new string[0]), // cố ý không có nhãn
+        ("AddPerkEffect",           new string[0]), // cố ý không có nhãn
     };
 
     [MenuItem("Tools/Card Tags/Create Default Tags And Rules")]

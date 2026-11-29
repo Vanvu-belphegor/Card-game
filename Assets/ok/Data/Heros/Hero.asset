@@ -29,5 +29,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5113455128b629441a2811790b40e0b4, type: 2}
   - {fileID: 11400000, guid: 4d528a9e7dcafc04a82795ecd2aa2c2c, type: 2}
   - {fileID: 11400000, guid: 4d528a9e7dcafc04a82795ecd2aa2c2c, type: 2}
+  - {fileID: 11400000, guid: f13945006c962dd48acbd00b3954191d, type: 2}
+  - {fileID: 11400000, guid: f13945006c962dd48acbd00b3954191d, type: 2}
   <Perks>k__BackingField:
   - {fileID: 0}

@@ -253,63 +253,86 @@ public class CardDesignerWindow : EditorWindow
         EditorGUILayout.PropertyField(pType, new GUIContent("Loại (Type)"));
         EditorGUILayout.PropertyField(pDesc, new GUIContent("Mô tả"));
         EditorGUILayout.HelpBox(
-            "Gõ ví dụ \"Gây 5 sát thương\": số đầu tiên trùng với số gốc của effect sẽ tự được thay bằng giá trị đã tính. " +
-            "Vẫn dùng được {damage}, {draw}, {burn}...", MessageType.None);
+            "Gõ ví dụ \"Gây 5 sát thương\": số khớp với số của hiệu ứng sẽ tự cập nhật theo buff. " +
+            "Hoặc bấm \"Tạo mô tả tự động\" ở mục 2 để máy viết sẵn giúp bạn.", MessageType.None);
         EditorGUILayout.Space(8);
     }
 
     private void DrawEffectSection()
     {
-        EditorGUILayout.LabelField("2. Effect (hiệu ứng của lá)", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("2. Hiệu ứng của lá", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
-            "Manual Target Effect: lá cần KÉO VÀO ĐỊCH (người chơi tự chọn mục tiêu).\n" +
-            "Other Effects: mỗi dòng gồm Target Mode (nhắm ai) + Effect (làm gì), chạy tự động. " +
-            "Bấm mũi tên để mở từng mục; chọn loại Effect/Target Mode ở ô thả xuống.",
+            "Mỗi khối là MỘT hiệu ứng: chọn \"Nhắm vào\" ai, rồi chọn \"Làm gì\".\n" +
+            "\"Người chơi kéo bài vào địch\" = lá có mũi tên để chọn mục tiêu (chỉ dùng được cho 1 hiệu ứng).",
             MessageType.Info);
-        EditorGUILayout.PropertyField(pManual, new GUIContent("Manual Target Effect"), true);
-        EditorGUILayout.PropertyField(pOther, new GUIContent("Other Effects"), true);
+
+        EffectListUI.Draw(so, pManual, pOther, Repaint);
+
+        EditorGUILayout.Space(2);
+        if (GUILayout.Button("Tạo mô tả tự động từ các hiệu ứng (có thể sửa lại ở mục 1)"))
+        {
+            so.ApplyModifiedProperties(); // để draft cập nhật rồi mới đọc
+            string suggestion = EffectListUI.SuggestDescription(draft);
+            if (!string.IsNullOrEmpty(suggestion))
+            {
+                pDesc.stringValue = suggestion;
+                so.ApplyModifiedProperties();
+                GUI.FocusControl(null);
+            }
+        }
         EditorGUILayout.Space(8);
     }
 
+    private bool showTags;
+
     private void DrawTagSection()
     {
-        EditorGUILayout.LabelField("3. Nhãn (Tag)", EditorStyles.boldLabel);
-        if (allTags.Count == 0)
-        {
-            EditorGUILayout.HelpBox(
-                "Chưa có asset CardTag nào. Chạy Tools > Card Tags > Create Default Tags And Rules.", MessageType.Warning);
-        }
-        else
-        {
-            EditorGUILayout.BeginHorizontal();
-            GUILayout.Label("Nhãn", GUILayout.Width(140));
-            GUILayout.Label("Thêm", GUILayout.Width(50));
-            GUILayout.Label("Loại trừ", GUILayout.Width(60));
-            EditorGUILayout.EndHorizontal();
+        int handCount = pManualTags.arraySize + pExcludedTags.arraySize;
+        string title = "3. Nhãn (Tag) - tự động theo hiệu ứng";
+        if (handCount > 0) title += $"   (đang chỉnh tay: {handCount})";
 
-            Color old = GUI.color;
-            foreach (CardTag tag in allTags)
+        var foldStyle = new GUIStyle(EditorStyles.foldout) { fontStyle = FontStyle.Bold };
+        showTags = EditorGUILayout.Foldout(showTags, title, true, foldStyle);
+
+        EditorGUILayout.LabelField("Nhãn của lá: " + SafeFinalTags(), EditorStyles.wordWrappedMiniLabel);
+
+        if (showTags)
+        {
+            if (allTags.Count == 0)
             {
-                if (tag == null) continue;
-                EditorGUILayout.BeginHorizontal();
-                GUI.color = tag.Color;
-                GUILayout.Label(tag.name, GUILayout.Width(140));
-                GUI.color = old;
-
-                bool added = ArrayHas(pManualTags, tag);
-                bool excluded = ArrayHas(pExcludedTags, tag);
-                bool newAdded = EditorGUILayout.Toggle(added, GUILayout.Width(50));
-                bool newExcluded = EditorGUILayout.Toggle(excluded, GUILayout.Width(60));
-                if (newAdded != added) ArraySet(pManualTags, tag, newAdded);
-                if (newExcluded != excluded) ArraySet(pExcludedTags, tag, newExcluded);
-                EditorGUILayout.EndHorizontal();
+                EditorGUILayout.HelpBox(
+                    "Chưa có asset CardTag nào. Chạy Tools > Card Tags > Create Default Tags And Rules.", MessageType.Warning);
             }
-            GUI.color = old;
+            else
+            {
+                EditorGUILayout.HelpBox(
+                    "Nhãn đã được thêm TỰ ĐỘNG theo loại hiệu ứng (bảng TagRules), thường không cần làm gì ở đây.\n" +
+                    "Chỉ chọn \"Thêm\" khi muốn gắn thêm một nhãn, hoặc \"Bỏ\" khi muốn bỏ một nhãn tự động.",
+                    MessageType.None);
+
+                HashSet<CardTag> final = SafeFinalSet();
+                string[] states = { "Tự động", "Thêm", "Bỏ" };
+                Color old = GUI.color;
+                foreach (CardTag tag in allTags)
+                {
+                    if (tag == null) continue;
+                    EditorGUILayout.BeginHorizontal();
+                    GUI.color = tag.Color;
+                    GUILayout.Label(tag.name + (final.Contains(tag) ? "   (đang có)" : ""), GUILayout.Width(180));
+                    GUI.color = old;
+
+                    int state = ArrayHas(pManualTags, tag) ? 1 : ArrayHas(pExcludedTags, tag) ? 2 : 0;
+                    int next = EditorGUILayout.Popup(state, states, GUILayout.Width(90));
+                    if (next != state)
+                    {
+                        ArraySet(pManualTags, tag, next == 1);
+                        ArraySet(pExcludedTags, tag, next == 2);
+                    }
+                    EditorGUILayout.EndHorizontal();
+                }
+                GUI.color = old;
+            }
         }
-        EditorGUILayout.HelpBox(
-            "Nhãn từ effect đã được thêm TỰ ĐỘNG theo bảng TagRules (xem ở cột phải). " +
-            "Chỉ tick \"Thêm\" khi cần thêm nhãn tay, và \"Loại trừ\" khi muốn bỏ một nhãn tự động.",
-            MessageType.None);
         EditorGUILayout.Space(8);
     }
 
@@ -415,6 +438,7 @@ public class CardDesignerWindow : EditorWindow
         List<(MessageType type, string text)> messages = Validate();
         bool hasError = messages.Any(m => m.type == MessageType.Error);
         foreach (var m in messages) EditorGUILayout.HelpBox(m.text, m.type);
+        DrawMissingRuleButtons();
 
         // Nút tạo
         EditorGUILayout.Space(6);
@@ -561,6 +585,12 @@ public class CardDesignerWindow : EditorWindow
         }
     }
 
+    private HashSet<CardTag> SafeFinalSet()
+    {
+        try { return TagRules.ResolveTags(draft); }
+        catch (System.Exception) { return new HashSet<CardTag>(); }
+    }
+
     private string SafeFinalTags()
     {
         try { return CardDataEditor.Join(TagRules.ResolveTags(draft)); }
@@ -598,6 +628,7 @@ public class CardDesignerWindow : EditorWindow
 
         // Effect
         bool hasAnyEffect = draft.ManualTargetEffect != null;
+        int manualOffset = draft.ManualTargetEffect != null ? 1 : 0; // hiệu ứng kéo vào địch luôn là số 1
         if (draft.OtherEffects != null)
         {
             for (int i = 0; i < draft.OtherEffects.Count; i++)
@@ -605,17 +636,17 @@ public class CardDesignerWindow : EditorWindow
                 AutoTargetEffect e = draft.OtherEffects[i];
                 if (e == null || (e.Effect == null && e.TargetMode == null))
                 {
-                    list.Add((MessageType.Error, $"Other Effects #{i + 1} đang trống (xóa dòng hoặc chọn Effect + Target Mode)."));
+                    list.Add((MessageType.Error, $"Hiệu ứng {i + 1 + manualOffset} đang trống (bấm Xóa hoặc chọn \"Nhắm vào\" + \"Làm gì\")."));
                     continue;
                 }
-                if (e.Effect == null) list.Add((MessageType.Error, $"Other Effects #{i + 1} chưa chọn Effect."));
-                else if (e.TargetMode == null) list.Add((MessageType.Error, $"Other Effects #{i + 1} chưa chọn Target Mode."));
+                if (e.Effect == null) list.Add((MessageType.Error, $"Hiệu ứng {i + 1 + manualOffset} chưa chọn \"Làm gì\"."));
+                else if (e.TargetMode == null) list.Add((MessageType.Error, $"Hiệu ứng {i + 1 + manualOffset} chưa chọn \"Nhắm vào\"."));
                 else hasAnyEffect = true;
             }
         }
         if (!hasAnyEffect) list.Add((MessageType.Error, "Lá bài chưa có effect nào."));
         if (draft.ManualTargetEffect != null)
-            list.Add((MessageType.Info, "Lá có Manual Target Effect: người chơi phải kéo bài vào địch."));
+            list.Add((MessageType.Info, "Lá này có hiệu ứng \"Người chơi kéo bài vào địch\": người chơi phải kéo bài vào địch."));
 
         // TagRules
         TagRules rules = TagRules.Active;
@@ -634,6 +665,36 @@ public class CardDesignerWindow : EditorWindow
         if (mode == Mode.Create && addToDeck && hero == null) list.Add((MessageType.Warning, "Đã bật thêm vào Deck nhưng chưa chọn Hero."));
 
         return list;
+    }
+
+    // Effect chưa có luật trong TagRules: bấm một nút để thêm luật rỗng ("cố ý không có nhãn") cho hết cảnh báo.
+    private void DrawMissingRuleButtons()
+    {
+        TagRules rules = TagRules.Active;
+        if (rules == null) return;
+        foreach (string key in AllEffects().Select(e => e.TagKey).Distinct().ToList())
+        {
+            if (rules.TryGetTags(key, out _)) continue;
+            if (GUILayout.Button($"Thêm luật không nhãn cho '{key}' (hết cảnh báo)"))
+            {
+                AddEmptyRule(rules, key);
+                GUIUtility.ExitGUI();
+            }
+        }
+    }
+
+    private static void AddEmptyRule(TagRules rules, string key)
+    {
+        var tso = new SerializedObject(rules);
+        SerializedProperty arr = tso.FindProperty("rules");
+        int n = arr.arraySize;
+        arr.InsertArrayElementAtIndex(n);
+        SerializedProperty el = arr.GetArrayElementAtIndex(n);
+        el.FindPropertyRelative("key").stringValue = key;
+        el.FindPropertyRelative("tags").arraySize = 0;
+        tso.ApplyModifiedProperties();
+        EditorUtility.SetDirty(rules);
+        AssetDatabase.SaveAssets();
     }
 
     private IEnumerable<Effect> AllEffects()

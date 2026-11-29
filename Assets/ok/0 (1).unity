@@ -240,6 +240,32 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &102389915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102389911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca7c21ab17edf7945a2653f4b7b48d5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 102389913}
+  attackState: attack
+  skillState: 
+  powerState: 
+  tagStates:
+  - tag: {fileID: 11400000, guid: fe044f25dba25944583221c9fd056efe, type: 2}
+    state: buff1
+  - tag: {fileID: 11400000, guid: ffcb03fa82ad24f4384a300f4f390e70, type: 2}
+    state: buff2
+  - tag: {fileID: 11400000, guid: 06d8746fd69f7774c89d18f7e21ab31e, type: 2}
+    state: spellAttack
+  idleState: Idle
+  hurtState: hurt
+  hitPoint: 0.5
 --- !u!1 &122960866
 GameObject:
   m_ObjectHideFlags: 0
@@ -3309,6 +3335,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7530601723700621854, guid: 449da0a758724c54caf9eec43a53214f, type: 3}
+      propertyPath: anim
+      value: 
+      objectReference: {fileID: 102389915}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3316,6 +3346,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1225304050660073325, guid: 449da0a758724c54caf9eec43a53214f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 102389913}
+    - targetCorrespondingSourceObject: {fileID: 1225304050660073325, guid: 449da0a758724c54caf9eec43a53214f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 102389915}
     - targetCorrespondingSourceObject: {fileID: 4408700638709887025, guid: 449da0a758724c54caf9eec43a53214f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
