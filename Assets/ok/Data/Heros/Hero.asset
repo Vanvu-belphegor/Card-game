@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f795c397cbcfe9c4eaa5d5c41ceb7200, type: 3}
   m_Name: Hero
   m_EditorClassIdentifier: 
-  <Image>k__BackingField: {fileID: 21300000, guid: af276d1ddbe43e74db916f8684673e51, type: 3}
+  <Image>k__BackingField: {fileID: 21300000, guid: 1ffae5f5402250840b0352de5056a2a2, type: 3}
   <Health>k__BackingField: 50
   <Deck>k__BackingField:
   - {fileID: 11400000, guid: 402cc4fcbf68e8d4bba8927074ddcfec, type: 2}
