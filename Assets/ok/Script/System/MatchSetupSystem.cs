@@ -17,7 +17,8 @@ public class MatchSetupSystem : MonoBehaviour
     {
         HeroSystem.Instance.Setup(heroData);
         EnemySystem.Instance.Setup(enemyDatas);
-        CardSystem.Instance.Setup(heroData.Deck);
+        // Bộ bài người chơi đã xây ở scene DeckBuilder (nếu có), không thì dùng bộ bài mặc định của Hero
+        CardSystem.Instance.Setup(DeckStorage.ResolveDeck(heroData.Deck));
         // Perk đầu trận của Hero: danh sách trong HeroData. Ô perkData cũ vẫn dùng được (không thêm trùng).
         if (heroData.Perks != null)
             foreach (PerkData p in heroData.Perks)
