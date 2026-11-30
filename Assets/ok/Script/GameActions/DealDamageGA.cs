@@ -11,10 +11,29 @@ public class DealDamageGA : GameAction, IHaveCaster
     // DamageSystem sẽ không cộng Strength lần nữa. Địch đánh Hero để false nên vẫn cộng như cũ.
     public bool IncludesStrength { get; set; }
 
+    // Nguồn + loại + quy tắc xử lý của sát thương này. Mặc định = đòn đánh thường từ lá bài (như trước đây).
+    public DamageContext Context { get; set; } = DamageContext.Default;
+
+    // Kết quả thực tế cho từng mục tiêu, được DamageSystem điền khi chạy xong (dùng được ở POST reaction).
+    public List<DamageResult> Results { get; } = new();
+
     public DealDamageGA(int amount, List<CombatantView> targets, CombatantView caster)
     {
         Amount = amount;
         Targets = new(targets);
         Caster = caster;
+    }
+
+    public DealDamageGA(int amount, List<CombatantView> targets, CombatantView caster, DamageContext context)
+        : this(amount, targets, caster)
+    {
+        Context = context ?? DamageContext.Default;
+    }
+
+    public DamageResult GetResultFor(CombatantView target)
+    {
+        foreach (var r in Results)
+            if (r.Target == target) return r;
+        return null;
     }
 }

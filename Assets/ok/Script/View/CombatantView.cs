@@ -32,10 +32,11 @@ public class CombatantView : MonoBehaviour
         healthText.text = "HP: " + CurrentHealth;
     }
 
-    // ignoreArmor = true dùng cho Poison
-    public void Damage(int damageAmount, bool ignoreArmor = false)
+    // ignoreArmor = true dùng cho Poison / True damage. Trả về kết quả thực tế (giáp hấp thụ, HP mất, có chết không).
+    public DamageResult Damage(int damageAmount, bool ignoreArmor = false)
     {
         int remainingDamage = damageAmount;
+        int absorbedTotal = 0;
 
         if (!ignoreArmor)
         {
@@ -45,24 +46,39 @@ public class CombatantView : MonoBehaviour
                 int absorbed = Mathf.Min(currentArmor, remainingDamage);
                 RemoveStatusEffect(StatusEffectType.ARMOR, absorbed);
                 remainingDamage -= absorbed;
+                absorbedTotal = absorbed;
             }
         }
 
+        int healthLost = 0;
         if (remainingDamage > 0)
         {
+            int before = CurrentHealth;
             CurrentHealth -= remainingDamage;
             if (CurrentHealth < 0) CurrentHealth = 0;
+            healthLost = before - CurrentHealth;
             // Chỉ giật khi thực sự mất máu (sát thương bị Armor hấp thụ hết thì không)
             if (anim != null && CurrentHealth > 0) anim.PlayHurt();
         }
         transform.DOShakePosition(0.2f, 0.5f);
         UpdateHealthText();
 
+        bool killed = false;
         if (CurrentHealth <= 0 && !IsDead)
         {
             IsDead = true;
+            killed = true;
             Died?.Invoke(this);
         }
+
+        return new DamageResult
+        {
+            Target = this,
+            Amount = damageAmount,
+            Absorbed = absorbedTotal,
+            HealthLost = healthLost,
+            Killed = killed
+        };
     }
 
     public void AddStatusEffect(StatusEffectType type, int stackCount)

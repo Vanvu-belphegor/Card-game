@@ -26,8 +26,11 @@ public class MatchSetupSystem : MonoBehaviour
         if (perkData != null && (heroData.Perks == null || !heroData.Perks.Contains(perkData)))
             PerkSystem.Instance.AddPerk(new Perk(perkData));
         if (GameFlowSystem.Instance != null) GameFlowSystem.Instance.BeginMatch();
-        DrawCardsGA drawCardsGA = new(5);
-        ActionSystem.Instance.Perform(drawCardsGA);
+
+        // Bắt đầu trận: rút bài đầu trận chạy TRƯỚC, sau đó mới tới perk "đầu trận" / "đầu lượt" (POST BattleStartGA)
+        BattleStartGA battleStartGA = new();
+        battleStartGA.PerformReactions.Add(new DrawCardsGA(5));
+        ActionSystem.Instance.Perform(battleStartGA);
 
     }
 

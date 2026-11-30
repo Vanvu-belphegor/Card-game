@@ -20,6 +20,19 @@ public class EnemySystem : Singleton<EnemySystem>
             return alive;
         }
     }
+
+    // Địch đã chết nhưng chưa được dọn khỏi bàn (GameFlowSystem dọn nốt ở giai đoạn Finishing trước khi hiện Victory)
+    public List<EnemyView> DeadEnemies
+    {
+        get
+        {
+            List<EnemyView> dead = new();
+            foreach (EnemyView enemy in enemyBoardView.EnemyViews)
+                if (enemy != null && enemy.IsDead) dead.Add(enemy);
+            return dead;
+        }
+    }
+
     void OnEnable()
     {
         ActionSystem.AttachPerformer<EnemyTurnGA>(EnemyTurnPerformer);
@@ -109,7 +122,7 @@ public class EnemySystem : Singleton<EnemySystem>
         Tween tween = attacker.transform.DOMoveX(attacker.transform.position.x - 1f, 0.15f);
         yield return tween.WaitForCompletion();
         attacker.transform.DOMoveX(attacker.transform.position.x + 1f, 0.25f);
-        DealDamageGA dealDamageGA = new(attacker.AttackPower, new() { HeroSystem.Instance.HeroView }, attackHeroGA.Caster);
+        DealDamageGA dealDamageGA = new(attacker.AttackPower, new() { HeroSystem.Instance.HeroView }, attackHeroGA.Caster, DamageContext.EnemyAttack);
         ActionSystem.Instance.AddReaction(dealDamageGA);
     }
     private IEnumerator KillEnemyPerformer(KillEnemyGA killEnemyGA)

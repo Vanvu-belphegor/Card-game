@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Tự động ghi số sao khi THẮNG trận. KHÔNG cần gắn vào đâu: tự xuất hiện khi scene trận đấu được tải
-// từ LevelSelect (LevelSession.CurrentLevel > 0) và scene đó có GameFlowSystem.
-// Chơi thẳng scene trận (không qua LevelSelect) thì không làm gì cả.
+// Lưu số sao khi THẮNG trận, dựa trên BattleResult do GameFlowSystem dựng (không tự tính lại theo sự kiện riêng).
+// KHÔNG cần gắn vào đâu: tự xuất hiện khi scene trận đấu được tải từ LevelSelect (LevelSession.CurrentLevel > 0)
+// và scene đó có GameFlowSystem. Chơi thẳng scene trận (không qua LevelSelect) thì không làm gì cả.
 public class LevelResultReporter : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -26,24 +26,21 @@ public class LevelResultReporter : MonoBehaviour
 
     private void OnEnable()
     {
-        if (GameFlowSystem.Instance != null) GameFlowSystem.Instance.StateChanged += OnStateChanged;
+        if (GameFlowSystem.Instance != null) GameFlowSystem.Instance.BattleFinished += OnBattleFinished;
     }
 
     private void OnDisable()
     {
-        if (GameFlowSystem.Instance != null) GameFlowSystem.Instance.StateChanged -= OnStateChanged;
+        if (GameFlowSystem.Instance != null) GameFlowSystem.Instance.BattleFinished -= OnBattleFinished;
     }
 
-    private void OnStateChanged(GameState state)
+    // BattleFinished bắn TRƯỚC onVictory/StateChanged nên tiến độ đã được lưu khi giao diện kết quả mở ra
+    private void OnBattleFinished(BattleResult result)
     {
-        if (state != GameState.Victory || LevelSession.CurrentLevel <= 0) return;
+        if (!result.IsVictory || result.LevelId <= 0) return;
 
-        int stars = 1;
-        HeroView hero = HeroSystem.Instance != null ? HeroSystem.Instance.HeroView : null;
-        if (hero != null) stars = LevelProgress.StarsFromHealth(hero.CurrentHealth, hero.MaxHealth);
-
-        LevelSession.LastStars = stars;
-        LevelProgress.SaveStars(LevelSession.CurrentLevel, stars);
-        Debug.Log($"[Level] Thắng màn {LevelSession.CurrentLevel} - {stars} sao");
+        LevelProgress.SaveStars(result.LevelId, result.Stars);
+        Debug.Log($"[Level] Thắng màn {result.LevelId} - {result.Stars} sao" +
+                  (result.IsNewBestStars ? " (kỷ lục mới)" : ""));
     }
 }

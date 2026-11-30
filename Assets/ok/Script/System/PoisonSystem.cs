@@ -25,7 +25,11 @@ public class PoisonSystem : MonoBehaviour
             Destroy(vfx, 2f); // tránh rò rỉ object
         }
 
-        target.Damage(applyPoisonGA.PoisonDamage, ignoreArmor: true);
+        // Sát thương đi qua DealDamageGA chung (Source = StatusEffect, Type = Poison).
+        // Poison bỏ qua Armor và không nhận Strength/Weak/Vulnerable (như trước).
+        ActionSystem.Instance.AddReaction(new DealDamageGA(
+            applyPoisonGA.PoisonDamage, new() { target }, null, DamageContext.Poison));
+
         target.RemoveStatusEffect(StatusEffectType.POISON, 1);
         yield return new WaitForSeconds(0.5f);
 

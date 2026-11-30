@@ -34,18 +34,35 @@ public class DamageSystem : MonoBehaviour
         return Mathf.Max(0, Mathf.FloorToInt(damage));
     }
 
+    // Sát thương cuối cùng (trước giáp) của một GA lên một mục tiêu, theo đúng quy tắc của nguồn.
+    // Burn/Poison/True: không áp Strength/Weak/Vulnerable. Dùng chung cho performer và các điều kiện Perk.
+    public static int ResolveAmount(DealDamageGA ga, CombatantView target)
+    {
+        DamageContext ctx = ga.Context ?? DamageContext.Default;
+        if (!ctx.ApplyModifiers) return Mathf.Max(0, ga.Amount);
+        return CalculateDamage(ga.Amount, ga.Caster, target, !ga.IncludesStrength);
+    }
+
     private IEnumerator DealDamagePerformer(DealDamageGA dealDamageGA)
     {
+        DamageContext ctx = dealDamageGA.Context ?? DamageContext.Default;
+
         foreach (var target in dealDamageGA.Targets)
         {
             // Bỏ qua mục tiêu đã bị Destroy hoặc đã chết (địch chết còn đứng trên bàn tới cuối lượt)
             if (target == null || target.IsDead) continue;
 
-            int finalDamage = CalculateDamage(dealDamageGA.Amount, dealDamageGA.Caster, target, !dealDamageGA.IncludesStrength);
-            target.Damage(finalDamage);
+            int finalDamage = ResolveAmount(dealDamageGA, target);
+            DamageResult result = target.Damage(finalDamage, ctx.IgnoreArmor);
+            result.Context = ctx;
+            dealDamageGA.Results.Add(result);
 
-            GameObject vfx = Instantiate(damageVFX, target.transform.position, Quaternion.identity);
-            Destroy(vfx, 2f);
+            // Burn/Poison đã có VFX riêng ở BurnSystem/PoisonSystem nên không chồng thêm VFX đòn đánh
+            if (damageVFX != null && ctx.Source != DamageSource.StatusEffect)
+            {
+                GameObject vfx = Instantiate(damageVFX, target.transform.position, Quaternion.identity);
+                Destroy(vfx, 2f);
+            }
             yield return new WaitForSeconds(0.15f);
 
             // Chết: CombatantView.Died -> EnemySystem tạo KillEnemyGA (một đường duy nhất).

@@ -30,7 +30,7 @@ public class PerkDesignerWindow : EditorWindow
 
     private PerkData draft;
     private SerializedObject so;
-    private SerializedProperty pImage, pCondition, pAuto, pUseAuto, pUseCaster, pUseOwner;
+    private SerializedProperty pImage, pCondition, pAuto, pUseAuto, pUseCaster, pUseOwner, pDuration, pLimit;
 
     private string perkName = "";
     private string folder = DefaultFolder;
@@ -194,6 +194,8 @@ public class PerkDesignerWindow : EditorWindow
         pUseAuto = Prop("UseAutoTarget");
         pUseCaster = Prop("UseActionCasterAsTarget");
         pUseOwner = Prop("UseOwnerAsTarget");
+        pDuration = Prop("Duration");
+        pLimit = Prop("ActivationLimit");
     }
 
     private SerializedProperty Prop(string name) => so.FindProperty($"<{name}>k__BackingField");
@@ -211,7 +213,7 @@ public class PerkDesignerWindow : EditorWindow
             EditorGUILayout.HelpBox("Chọn một perk ở ô phía trên để sửa.", MessageType.Info);
             return;
         }
-        if (pImage == null || pCondition == null || pAuto == null || pUseAuto == null || pUseCaster == null || pUseOwner == null)
+        if (pImage == null || pCondition == null || pAuto == null || pUseAuto == null || pUseCaster == null || pUseOwner == null || pDuration == null || pLimit == null)
         {
             EditorGUILayout.HelpBox("Không tìm thấy một số field của PerkData (có thể đã đổi tên field).", MessageType.Error);
             if (GUILayout.Button("Thử lại")) NewDraft();
@@ -225,6 +227,7 @@ public class PerkDesignerWindow : EditorWindow
         leftScroll = EditorGUILayout.BeginScrollView(leftScroll);
         DrawInfoSection();
         DrawConditionSection();
+        DrawLifetimeSection();
         DrawEffectSection();
         DrawTargetSection();
         DrawSaveSection();
@@ -403,11 +406,66 @@ public class PerkDesignerWindow : EditorWindow
             case "OnOwnerBlockCondition":        return "Khi chặn (giáp đỡ đòn)";
             case "OnOwnerGainStatusCondition":   return "Khi nhận trạng thái";
             case "OnTurnCondition":              return "Theo lượt";
+            case "OnBattleStartCondition":       return "Khi trận đấu bắt đầu";
             case "OnEnemyKilledCondition":       return "Khi hạ một kẻ địch";
             case "OnEnemyAttackCondition":       return "Khi có Enemy tấn công Hero";
             case "OnOwnerAttackCondition":       return "Khi chính Enemy sở hữu tấn công";
             default: return ObjectNames.NicifyVariableName(t.Name);
         }
+    }
+
+    // ── Thời hạn tồn tại + Giới hạn kích hoạt ───────────────────────
+    private static readonly string[] DurationNames =
+    {
+        "Vĩnh viễn (suốt trận)", "Trong N lượt", "Trong N vòng đấu",
+        "Đến hết lượt này", "Đến khi kích hoạt (một lần)", "Đến khi bị loại bỏ"
+    };
+
+    private static readonly string[] LimitNames =
+    {
+        "Không giới hạn", "Chỉ một lần", "Một lần mỗi lượt",
+        "Một lần mỗi vòng", "Tối đa N lần", "Hồi chiêu N vòng"
+    };
+
+    private void DrawLifetimeSection()
+    {
+        EditorGUILayout.LabelField("2b. Tồn tại bao lâu? Kích hoạt mấy lần?", EditorStyles.boldLabel);
+        using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+        {
+            SerializedProperty dType = pDuration.FindPropertyRelative("type");
+            SerializedProperty dVal = pDuration.FindPropertyRelative("value");
+            if (dType != null && dVal != null)
+            {
+                dType.enumValueIndex = EditorGUILayout.Popup(new GUIContent("Tồn tại",
+                    "Lá bài thêm perk có thể ghi đè thời hạn này (AddPerkEffect)."), dType.enumValueIndex, DurationNames);
+                var dt = (PerkDurationType)dType.enumValueIndex;
+                if (dt == PerkDurationType.Turns || dt == PerkDurationType.Rounds)
+                {
+                    EditorGUI.indentLevel++;
+                    dVal.intValue = Mathf.Max(1, EditorGUILayout.IntField(dt == PerkDurationType.Turns ? "Số lượt" : "Số vòng", dVal.intValue));
+                    EditorGUI.indentLevel--;
+                }
+            }
+
+            SerializedProperty lType = pLimit.FindPropertyRelative("type");
+            SerializedProperty lVal = pLimit.FindPropertyRelative("value");
+            if (lType != null && lVal != null)
+            {
+                lType.enumValueIndex = EditorGUILayout.Popup(new GUIContent("Giới hạn kích hoạt",
+                    "Độc lập với thời hạn: perk vĩnh viễn vẫn có thể chỉ kích hoạt một lần mỗi lượt."), lType.enumValueIndex, LimitNames);
+                var lt = (PerkActivationLimitType)lType.enumValueIndex;
+                if (lt == PerkActivationLimitType.MaxTriggers || lt == PerkActivationLimitType.Cooldown)
+                {
+                    EditorGUI.indentLevel++;
+                    lVal.intValue = Mathf.Max(1, EditorGUILayout.IntField(lt == PerkActivationLimitType.MaxTriggers ? "Số lần tối đa" : "Số vòng chờ", lVal.intValue));
+                    EditorGUI.indentLevel--;
+                }
+            }
+
+            EditorGUILayout.LabelField("\"Lượt\" tính theo chủ perk: Hero = lượt người chơi, Enemy = lượt địch. Perk hết hạn sau khi cả chuỗi hành động của lượt kết thúc.",
+                EditorStyles.wordWrappedMiniLabel);
+        }
+        EditorGUILayout.Space(8);
     }
 
     // ── 3. Perk làm gì ───────────────────────────────────────────────
@@ -618,7 +676,36 @@ public class PerkDesignerWindow : EditorWindow
 
         string t = string.IsNullOrEmpty(trigger) ? "(chưa chọn thời điểm)" : trigger;
         string e = string.IsNullOrEmpty(effect) ? "(chưa chọn hiệu ứng)" : effect;
-        return $"<b>{t}</b>, {e}" + (string.IsNullOrEmpty(targets) ? "" : $" {targets}") + ".";
+        return $"<b>{t}</b>, {e}" + (string.IsNullOrEmpty(targets) ? "" : $" {targets}") + "." + LifetimeText();
+    }
+
+    private string LifetimeText()
+    {
+        string text = "";
+        PerkDuration d = draft.Duration;
+        if (d != null)
+        {
+            switch (d.Type)
+            {
+                case PerkDurationType.Turns: text += $" Tồn tại {d.Value} lượt."; break;
+                case PerkDurationType.Rounds: text += $" Tồn tại {d.Value} vòng."; break;
+                case PerkDurationType.UntilTurnEnd: text += " Hết hạn cuối lượt."; break;
+                case PerkDurationType.UntilTriggered: text += " Biến mất sau khi kích hoạt."; break;
+            }
+        }
+        PerkActivationLimit l = draft.ActivationLimit;
+        if (l != null)
+        {
+            switch (l.Type)
+            {
+                case PerkActivationLimitType.Once: text += " Chỉ kích hoạt một lần."; break;
+                case PerkActivationLimitType.OncePerTurn: text += " Tối đa một lần mỗi lượt."; break;
+                case PerkActivationLimitType.OncePerRound: text += " Tối đa một lần mỗi vòng."; break;
+                case PerkActivationLimitType.MaxTriggers: text += $" Tối đa {l.Value} lần."; break;
+                case PerkActivationLimitType.Cooldown: text += $" Hồi chiêu {l.Value} vòng."; break;
+            }
+        }
+        return text;
     }
 
     private string TriggerText()
@@ -651,6 +738,7 @@ public class PerkDesignerWindow : EditorWindow
                 SerializedProperty ph = pCondition.FindPropertyRelative("phase");
                 return ph != null && ph.enumValueIndex == (int)PerkTurnPhase.EndOfPlayerTurn
                     ? "Cuối lượt người chơi" : "Đầu lượt người chơi";
+            case "OnBattleStartCondition":    return "Khi trận đấu bắt đầu";
             case "OnEnemyKilledCondition":     return "Khi hạ một kẻ địch";
             case "OnEnemyAttackCondition":     return "Khi có Enemy tấn công Hero";
             case "OnOwnerAttackCondition":     return "Khi Enemy sở hữu tấn công";
