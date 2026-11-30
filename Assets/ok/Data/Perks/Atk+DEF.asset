@@ -38,7 +38,7 @@ MonoBehaviour:
       type: {class: AddStatusEffectEffect, ns: , asm: Assembly-CSharp}
       data:
         statusEffectType: 0
-        stackCount: 3
+        stackCount: 10
     - rid: 4224675980441026564
       type: {class: AllEnemiesTM, ns: , asm: Assembly-CSharp}
       data: 

@@ -2649,7 +2649,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a9531afca636b44583124aca0c65685, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  battleSceneName: 0 (1)
+  battleSceneName: LevelSelect
   rootGroup: {fileID: 206608590}
   settingsPanel: {fileID: 1994030621}
   volumeSlider: {fileID: 898156252}
