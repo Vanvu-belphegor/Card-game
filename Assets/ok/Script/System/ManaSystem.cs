@@ -4,8 +4,16 @@ using UnityEngine;
 public class ManaSystem : Singleton<ManaSystem>
 {
     [SerializeField] private ManaUI manaUI;
-    private const int MAX_MANA = 3;
-    private int currentMana = MAX_MANA;
+    private int maxMana = 3;
+    private int currentMana = 3;
+
+    // LevelData cho phép mỗi màn có lượng mana khác nhau (hồi đầy mỗi lượt)
+    public void SetMaxMana(int value)
+    {
+        maxMana = Mathf.Max(0, value);
+        currentMana = maxMana;
+        if (manaUI != null) manaUI.UpdateManaText(currentMana);
+    }
     void OnEnable()
     {
         ActionSystem.AttachPerformer<SpendManaGA>(SpendManaPerformer);
@@ -31,7 +39,7 @@ public class ManaSystem : Singleton<ManaSystem>
     }
     private IEnumerator RefillManaPerformer(RefillManaGA refillManaGA)
     {
-        currentMana = MAX_MANA;
+        currentMana = maxMana;
         manaUI.UpdateManaText(currentMana);
         yield return null;
     }

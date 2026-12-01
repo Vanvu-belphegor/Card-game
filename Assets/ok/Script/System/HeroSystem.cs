@@ -3,6 +3,8 @@ using UnityEngine;
 public class HeroSystem : Singleton<HeroSystem>
 {
     [field: SerializeField] public HeroView HeroView { get; private set; }
+    // Số lá rút mỗi lượt / đầu trận. LevelData có thể đổi cho từng màn.
+    public int HandSize { get; set; } = 5;
     void OnEnable()
     {
         ActionSystem.SubscribeReaction<EnemyTurnGA>(EnemyTurnPreReaction, ReactionTiming.PRE);
@@ -31,7 +33,7 @@ public class HeroSystem : Singleton<HeroSystem>
             ApplyBurnGA applyBurnGA = new(burnStacks, HeroView);
             ActionSystem.Instance.AddReaction(applyBurnGA);
         }
-        DrawCardsGA drawCardsGA = new(5);
+        DrawCardsGA drawCardsGA = new(HandSize);
         ActionSystem.Instance.AddReaction(drawCardsGA);
     }
 }

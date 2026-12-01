@@ -62,6 +62,15 @@ public class EnemySystem : Singleton<EnemySystem>
         }
     }
 
+    // Dựng địch theo cấu hình của màn (LevelData.Enemies)
+    public void Setup(List<EnemySpawnConfig> spawnConfigs)
+    {
+        foreach (var config in spawnConfigs)
+        {
+            enemyBoardView.AddEnemy(config);
+        }
+    }
+
     // Dọn các địch đã chết (IsDead) khỏi bàn. Gọi ở cuối lượt, không dọn ngay giữa chuỗi hành động
     // để tránh đích bị xóa giữa chừng (vd: đang đánh nhiều lần, thêm status, perk...).
     private void SweepDeadEnemies(EnemyTurnGA enemyTurnGA)

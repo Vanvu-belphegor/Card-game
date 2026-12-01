@@ -19,16 +19,25 @@ public class LevelSelectUI : MonoBehaviour
     [SerializeField] private float fadeTime = 0.35f;
 
     private bool loading;
+    private int activeCount;
 
     private void Start()
     {
         Time.timeScale = 1f;
         LevelSession.CurrentLevel = 0;
-        LevelSession.LevelCount = levelButtons != null ? levelButtons.Length : 0;
+        int total = levelButtons != null ? levelButtons.Length : 0;
+        // Có LevelDatabase: chỉ hiện đúng số màn đã thiết kế (nút thừa bị ẩn)
+        LevelDatabase db = LevelDatabase.Load();
+        activeCount = db != null && db.Count > 0 ? Mathf.Min(db.Count, total) : total;
+        LevelSession.LevelCount = activeCount;
 
         if (levelButtons != null)
             for (int i = 0; i < levelButtons.Length; i++)
-                if (levelButtons[i] != null) levelButtons[i].Setup(i + 1, OnLevelPressed);
+            {
+                if (levelButtons[i] == null) continue;
+                levelButtons[i].gameObject.SetActive(i < activeCount);
+                if (i < activeCount) levelButtons[i].Setup(i + 1, OnLevelPressed);
+            }
         RefreshTotalStars();
 
         if (rootGroup != null)
@@ -46,7 +55,7 @@ public class LevelSelectUI : MonoBehaviour
     private void RefreshTotalStars()
     {
         if (totalStarsText == null) return;
-        int count = levelButtons != null ? levelButtons.Length : 0;
+        int count = activeCount;
         totalStarsText.text = "Sao: " + LevelProgress.TotalStars(count) + "/" + count * LevelProgress.MaxStars;
     }
 

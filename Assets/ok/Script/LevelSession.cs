@@ -8,6 +8,17 @@ public static class LevelSession
     public static int LevelCount { get; set; }
     public static int LastStars { get; set; }      // số sao của trận vừa thắng
 
+    // Dữ liệu của màn đang chơi (null nếu chơi thẳng scene trận, chưa có LevelDatabase, hoặc màn chưa có dữ liệu)
+    public static LevelData CurrentData
+    {
+        get
+        {
+            if (CurrentLevel <= 0) return null;
+            LevelDatabase db = LevelDatabase.Load();
+            return db != null ? db.Get(CurrentLevel) : null;
+        }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOnStart()
     {
