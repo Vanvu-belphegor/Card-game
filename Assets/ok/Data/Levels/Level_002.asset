@@ -22,4 +22,18 @@ MonoBehaviour:
   heroStartingStatus: []
   deck: 0
   fixedDeck: []
-  enemies: []
+  enemies:
+  - enemy: {fileID: 11400000, guid: 23e1014db0935554b8a7abb05fd77bbb, type: 2}
+    overrideHealth: 0
+    health: 0
+    overrideAttack: 0
+    attack: 0
+    startingArmor: 10
+    extraPerks: []
+  - enemy: {fileID: 11400000, guid: 23e1014db0935554b8a7abb05fd77bbb, type: 2}
+    overrideHealth: 0
+    health: 0
+    overrideAttack: 0
+    attack: 0
+    startingArmor: 10
+    extraPerks: []

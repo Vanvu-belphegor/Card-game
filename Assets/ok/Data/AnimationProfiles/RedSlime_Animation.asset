@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c79d9c53a234453bb13598ba1405e50, type: 3}
+  m_Name: RedSlime_Animation
+  m_EditorClassIdentifier: 
+  Entries:
+  - Name: Idle
+    Frames:
+    - {fileID: -1123665563, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    - {fileID: -1672690947, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    - {fileID: -1047163398, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    - {fileID: -1129822480, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    - {fileID: -533878992, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    - {fileID: -614264216, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    - {fileID: -1351793180, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    - {fileID: 1815362702, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    - {fileID: 1815362702, guid: 3aecb58893e245e499bf62d3c784b8e8, type: 3}
+    Fps: 12
+    Loop: 1
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Attack
+    Frames:
+    - {fileID: 2109293144, guid: 9c8c3190be8cd2a4197057da2ba78da1, type: 3}
+    - {fileID: -559948750, guid: 9c8c3190be8cd2a4197057da2ba78da1, type: 3}
+    - {fileID: 594402697, guid: 9c8c3190be8cd2a4197057da2ba78da1, type: 3}
+    - {fileID: 487640840, guid: 9c8c3190be8cd2a4197057da2ba78da1, type: 3}
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Skill
+    Frames: []
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Power
+    Frames: []
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Hurt
+    Frames:
+    - {fileID: 1346408432, guid: 85cf82bc464ed37439b57fc85f99defd, type: 3}
+    - {fileID: -331531998, guid: 85cf82bc464ed37439b57fc85f99defd, type: 3}
+    - {fileID: 202253723, guid: 85cf82bc464ed37439b57fc85f99defd, type: 3}
+    - {fileID: 948972392, guid: 85cf82bc464ed37439b57fc85f99defd, type: 3}
+    - {fileID: -1193221356, guid: 85cf82bc464ed37439b57fc85f99defd, type: 3}
+    - {fileID: 1535138966, guid: 85cf82bc464ed37439b57fc85f99defd, type: 3}
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Death
+    Frames:
+    - {fileID: 2118237840, guid: b2981fdcb2beb95468724eb8aad74771, type: 3}
+    - {fileID: -1446047000, guid: b2981fdcb2beb95468724eb8aad74771, type: 3}
+    - {fileID: -992778852, guid: b2981fdcb2beb95468724eb8aad74771, type: 3}
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 1
+    HitPoint: 0.5
+  - Name: Victory
+    Frames: []
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 1
+    HitPoint: 0.5
+  CardRules: []

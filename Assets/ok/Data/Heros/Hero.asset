@@ -31,5 +31,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4d528a9e7dcafc04a82795ecd2aa2c2c, type: 2}
   - {fileID: 11400000, guid: f13945006c962dd48acbd00b3954191d, type: 2}
   - {fileID: 11400000, guid: f13945006c962dd48acbd00b3954191d, type: 2}
+  <AnimationProfile>k__BackingField: {fileID: 11400000, guid: ca6219ec3f6023049842ac7edb8d37cb, type: 2}
   <Perks>k__BackingField:
   - {fileID: 11400000, guid: c9cd49958ba19fb45abe7b45ec21dea8, type: 2}

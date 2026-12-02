@@ -14,12 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   levelName: 
   description: 
-  levelType: 0
+  levelType: 2
   heroOverride: {fileID: 0}
-  startingMana: 3
+  startingMana: 5
   handSize: 5
   heroPerks: []
   heroStartingStatus: []
   deck: 0
   fixedDeck: []
-  enemies: []
+  enemies:
+  - enemy: {fileID: 11400000, guid: a3529f9083e4ce74b983ef4c0cbfd7a6, type: 2}
+    overrideHealth: 1
+    health: 5000
+    overrideAttack: 1
+    attack: 10
+    startingArmor: 0
+    extraPerks: []
+  - enemy: {fileID: 11400000, guid: 23e1014db0935554b8a7abb05fd77bbb, type: 2}
+    overrideHealth: 0
+    health: 5000
+    overrideAttack: 0
+    attack: 10
+    startingArmor: 0
+    extraPerks: []
+  - enemy: {fileID: 11400000, guid: 23e1014db0935554b8a7abb05fd77bbb, type: 2}
+    overrideHealth: 0
+    health: 5000
+    overrideAttack: 0
+    attack: 10
+    startingArmor: 0
+    extraPerks: []

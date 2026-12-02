@@ -30,7 +30,7 @@ public class CardDesignerWindow : EditorWindow
     // ── Dữ liệu đang soạn ────────────────────────────────────────────
     private CardData draft;
     private SerializedObject so;
-    private SerializedProperty pDesc, pMana, pImage, pType, pAnim, pManual, pOther, pManualTags, pExcludedTags;
+    private SerializedProperty pDesc, pMana, pImage, pType, pManual, pOther, pManualTags, pExcludedTags;
 
     private string cardName = "";
     private string folder = DefaultFolder;
@@ -117,7 +117,7 @@ public class CardDesignerWindow : EditorWindow
         pMana = Prop("Mana");
         pImage = Prop("Image");
         pType = Prop("Type");
-        pAnim = Prop("AnimationOverride");
+
         pManual = Prop("ManualTargetEffect");
         pOther = Prop("OtherEffects");
         pManualTags = Prop("ManualTags");
@@ -175,7 +175,7 @@ public class CardDesignerWindow : EditorWindow
             return;
         }
 
-        if (pDesc == null || pMana == null || pImage == null || pType == null || pAnim == null ||
+        if (pDesc == null || pMana == null || pImage == null || pType == null ||
             pManual == null || pOther == null || pManualTags == null || pExcludedTags == null)
         {
             EditorGUILayout.HelpBox(
@@ -338,46 +338,9 @@ public class CardDesignerWindow : EditorWindow
 
     private void DrawAnimationSection()
     {
-        EditorGUILayout.LabelField("4. Hoạt ảnh của Hero khi dùng lá này", EditorStyles.boldLabel);
-
-        EditorGUI.BeginChangeCheck();
-        controller = (AnimatorController)EditorGUILayout.ObjectField(
-            "Animator của Hero", controller, typeof(AnimatorController), false);
-        if (EditorGUI.EndChangeCheck())
-        {
-            SaveGuidPref(ControllerPref, controller);
-            RefreshStates();
-            previewState = null;
-        }
-
-        if (stateNames.Length > 0)
-        {
-            var options = new List<string> { AutoLabel };
-            options.AddRange(stateNames);
-
-            string cur = pAnim.stringValue;
-            int idx = string.IsNullOrEmpty(cur) ? 0 : System.Array.IndexOf(stateNames, cur) + 1;
-            if (idx == 0 && !string.IsNullOrEmpty(cur))
-            {
-                options.Add("(không có) " + cur);
-                idx = options.Count - 1;
-            }
-
-            int picked = EditorGUILayout.Popup("Hoạt ảnh", idx, options.ToArray());
-            if (picked != idx)
-            {
-                if (picked == 0) pAnim.stringValue = "";
-                else if (picked <= stateNames.Length) pAnim.stringValue = stateNames[picked - 1];
-            }
-        }
-        else
-        {
-            pAnim.stringValue = EditorGUILayout.TextField("Tên state", pAnim.stringValue);
-        }
-
-        EditorGUILayout.HelpBox(
-            "Để \"Tự động\": Hero tự chọn theo nhãn rồi theo Type (cấu hình ở component CombatantAnimation). " +
-            "Chọn một state cụ thể thì lá này luôn dùng hoạt ảnh đó.", MessageType.None);
+        EditorGUILayout.LabelField("4. Hoạt ảnh", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox("Hoạt ảnh do Hero AnimationProfile quyết định. Chỉnh trong Tools > Hoạt ảnh nhân vật > Trình tạo hoạt ảnh.", MessageType.Info);
+        hero = (HeroData)EditorGUILayout.ObjectField("Hero để xem trước", hero, typeof(HeroData), false);
         EditorGUILayout.Space(8);
     }
 
@@ -481,37 +444,31 @@ public class CardDesignerWindow : EditorWindow
 
     private void DrawAnimationPreview()
     {
+        // CombatantAnimationProfile preview
         EditorGUILayout.LabelField("Xem thử hoạt ảnh", EditorStyles.miniBoldLabel);
-
-        string state = ResolvePreviewState();
-        if (state != previewState) LoadPreview(state);
-
-        bool isAuto = string.IsNullOrEmpty(draft.AnimationOverride);
-        string label = string.IsNullOrEmpty(state) ? "(Type None: không chạy hoạt ảnh)" : state;
-        if (isAuto && !string.IsNullOrEmpty(state)) label += "  (mặc định theo Type, thực tế có thể khác nếu Hero có Tag States)";
-        EditorGUILayout.LabelField(label, EditorStyles.wordWrappedMiniLabel);
-
+        if (hero == null || hero.AnimationProfile == null)
+        {
+            EditorGUILayout.LabelField("Chọn Hero có AnimationProfile để xem trước.", EditorStyles.wordWrappedMiniLabel);
+            return;
+        }
+        var profile = hero.AnimationProfile;
+        string state;
+        try { state = profile.ResolveForCard(new Card(draft)); }
+        catch (System.Exception) { state = null; }
+        EditorGUILayout.LabelField(state ?? "(Không phát hoạt ảnh)");
+        if (!profile.TryGet(state, out var entry)) return;
+        if (state != previewState) { previewState = state; clock = 0; }
+        if (playing) clock = (float)(EditorApplication.timeSinceStartup % entry.Duration);
+        int index = Mathf.Clamp(Mathf.FloorToInt(clock * entry.SafeFps), 0, entry.Frames.Length - 1);
         Rect r = GUILayoutUtility.GetRect(150, 150, GUILayout.ExpandWidth(false));
-        EditorGUI.DrawRect(r, new Color(0.12f, 0.12f, 0.12f));
-        Sprite frame = CurrentFrame();
-        if (frame != null) DrawSprite(r, frame);
-        else GUI.Label(r, previewClip == null ? "(không có clip để xem)" : "(clip không có sprite)", EditorStyles.centeredGreyMiniLabel);
-
-        playing = GUILayout.Toggle(playing, playing ? "▶ Đang chạy" : "⏸ Tạm dừng", "Button", GUILayout.Width(110));
+        var texture = AssetPreview.GetAssetPreview(entry.Frames[index]) ?? AssetPreview.GetMiniThumbnail(entry.Frames[index]);
+        if (texture != null) GUI.DrawTexture(r, texture, ScaleMode.ScaleToFit, true);
+        playing = GUILayout.Toggle(playing, playing ? "Tạm dừng" : "Phát", "Button");
+        if (playing) Repaint();
     }
 
     // ── Xem trước: hỗ trợ ────────────────────────────────────────────
-    private string ResolvePreviewState()
-    {
-        if (!string.IsNullOrEmpty(draft.AnimationOverride)) return draft.AnimationOverride;
-        switch (draft.Type)
-        {
-            case CardType.Attack: return "attack";
-            case CardType.Skill: return "buff1";
-            case CardType.Power: return "buff2";
-            default: return null;
-        }
-    }
+    private string ResolvePreviewState() => hero != null && hero.AnimationProfile != null ? hero.AnimationProfile.ResolveForCard(new Card(draft)) : null;
 
     private void LoadPreview(string state)
     {
@@ -658,9 +615,7 @@ public class CardDesignerWindow : EditorWindow
         }
 
         // Hoạt ảnh
-        string anim = draft.AnimationOverride;
-        if (!string.IsNullOrEmpty(anim) && stateNames.Length > 0 && System.Array.IndexOf(stateNames, anim) < 0)
-            list.Add((MessageType.Error, $"Animator không có state '{anim}'."));
+        // Animation is validated in the Hero profile, not the card.
 
         if (mode == Mode.Create && addToDeck && hero == null) list.Add((MessageType.Warning, "Đã bật thêm vào Deck nhưng chưa chọn Hero."));
 

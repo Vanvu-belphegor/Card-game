@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c79d9c53a234453bb13598ba1405e50, type: 3}
+  m_Name: Hero_Animation
+  m_EditorClassIdentifier: 
+  Entries:
+  - Name: Idle
+    Frames:
+    - {fileID: 259520653, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: 35214657, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: 161750823, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: -1562157362, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: -1397607885, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: -486190167, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: 931810680, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: -584827286, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: -1103695086, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    Fps: 10
+    Loop: 1
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Attack
+    Frames:
+    - {fileID: 1274605087, guid: 3c0285613bf4ebf4187c848eff5a9392, type: 3}
+    - {fileID: -139555179, guid: 3c0285613bf4ebf4187c848eff5a9392, type: 3}
+    - {fileID: -1778954769, guid: 3c0285613bf4ebf4187c848eff5a9392, type: 3}
+    - {fileID: -469280255, guid: 3c0285613bf4ebf4187c848eff5a9392, type: 3}
+    - {fileID: 1933336503, guid: 3c0285613bf4ebf4187c848eff5a9392, type: 3}
+    - {fileID: -1575484627, guid: 3c0285613bf4ebf4187c848eff5a9392, type: 3}
+    - {fileID: -244177470, guid: 3c0285613bf4ebf4187c848eff5a9392, type: 3}
+    - {fileID: -1773844135, guid: 3c0285613bf4ebf4187c848eff5a9392, type: 3}
+    Fps: 10
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Skill
+    Frames:
+    - {fileID: -857075693, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: 472290420, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: -1401165171, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: 1598037327, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: 1847530539, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: -645332045, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: 723537404, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    Fps: 10
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Power
+    Frames:
+    - {fileID: -459404491, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: -58033937, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: 270320766, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: -1667022743, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: 972698151, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: 1713187767, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: 481917308, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    - {fileID: -811755689, guid: 4d5673a07ebd3b449ad84f22d09766ea, type: 3}
+    Fps: 10
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Hurt
+    Frames:
+    - {fileID: 965949017, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    - {fileID: 1143935947, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    - {fileID: -1078602649, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    - {fileID: 31144055, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    - {fileID: -47503675, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    - {fileID: 251740040, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    - {fileID: 566393428, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    - {fileID: 500034576, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    - {fileID: 961299234, guid: aeff89b38a2ac91419f00e81956453ef, type: 3}
+    Fps: 10
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: SpellAttack
+    Frames:
+    - {fileID: 914881383, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: 6816782, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: -1703631895, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: -661551010, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: 1853541533, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: 177437048, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: 453775222, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: -1251322885, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: 1488474213, guid: 4d5b6ee6d888d394fa2807a93f77d3df, type: 3}
+    - {fileID: 259520653, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    - {fileID: 259520653, guid: c19d1f3fe0d6f6a498bc032bbc280e5c, type: 3}
+    Fps: 10
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  CardRules:
+  - Kind: 1
+    Card: {fileID: 0}
+    Tag: {fileID: 11400000, guid: fe044f25dba25944583221c9fd056efe, type: 2}
+    Type: 0
+    AnimationName: Skill
+  - Kind: 1
+    Card: {fileID: 0}
+    Tag: {fileID: 11400000, guid: ffcb03fa82ad24f4384a300f4f390e70, type: 2}
+    Type: 0
+    AnimationName: Power
+  - Kind: 1
+    Card: {fileID: 0}
+    Tag: {fileID: 11400000, guid: 06d8746fd69f7774c89d18f7e21ab31e, type: 2}
+    Type: 0
+    AnimationName: SpellAttack

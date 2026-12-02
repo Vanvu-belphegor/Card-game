@@ -15,5 +15,18 @@ MonoBehaviour:
   <Image>k__BackingField: {fileID: 21300000, guid: fddb3e4ef8314ca40ac1e21dbd2ae253, type: 3}
   <Health>k__BackingField: 100
   <AttackPower>k__BackingField: 5
+  <AnimationProfile>k__BackingField: {fileID: 11400000, guid: 7142a535ff142154d9458ab7e793473d, type: 2}
+  <Moves>k__BackingField:
+  - Move: {fileID: 11400000, guid: 7c67c34420a46b84f857dccd69b3e16a, type: 2}
+    Weight: 1
+  - Move: {fileID: 11400000, guid: 195b85f552c17e4418c63c1e99428c50, type: 2}
+    Weight: 1
+  - Move: {fileID: 11400000, guid: ea92abb24934b314a960a5d205d97dcb, type: 2}
+    Weight: 1
+  - Move: {fileID: 11400000, guid: a1138f4066a6dbb48a2c21a21b9c3169, type: 2}
+    Weight: 1
+  <Pattern>k__BackingField: 0
+  <OpeningMove>k__BackingField: {fileID: 0}
+  <MaxRepeat>k__BackingField: 2
   <Perks>k__BackingField:
   - {fileID: 11400000, guid: c7714fd2402bfe24a86d597988fc3414, type: 2}

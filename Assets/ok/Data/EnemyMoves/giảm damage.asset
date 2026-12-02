@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2c43ab2331b4a4fa3ec17cf4d08c8b1, type: 3}
+  m_Name: "gi\u1EA3m damage"
+  m_EditorClassIdentifier: 
+  DisplayName: "nguy\u1EC1n r\u1EE7a"
+  Icon: {fileID: 0}
+  IntentType: 0
+  Hits: 1
+  DamageMultiplier: 1
+  Steps:
+  - Target: 1
+    Effect:
+      rid: 4428642202820804612
+  AnimationName: 
+  EffectsFirst: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 4428642202820804612
+      type: {class: AddStatusEffectEffect, ns: , asm: Assembly-CSharp}
+      data:
+        statusEffectType: 4
+        stackCount: 5
