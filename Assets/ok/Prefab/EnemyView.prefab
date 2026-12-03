@@ -243,6 +243,7 @@ MonoBehaviour:
   statusEffectsUI: {fileID: 8126122359201486699}
   anim: {fileID: 0}
   attackText: {fileID: 4240980990643506354}
+  intentView: {fileID: 0}
 --- !u!1001 &2146771238962611140
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -253,15 +254,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 497601469521882157, guid: 2c8c60296050ec74e8f642d784f35239, type: 3}
       propertyPath: m_LocalScale.x
-      value: 5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 497601469521882157, guid: 2c8c60296050ec74e8f642d784f35239, type: 3}
       propertyPath: m_LocalScale.y
-      value: 5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 497601469521882157, guid: 2c8c60296050ec74e8f642d784f35239, type: 3}
       propertyPath: m_LocalScale.z
-      value: 5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 497601469521882157, guid: 2c8c60296050ec74e8f642d784f35239, type: 3}
       propertyPath: m_LocalPosition.y

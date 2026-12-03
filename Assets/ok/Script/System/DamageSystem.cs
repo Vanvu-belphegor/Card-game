@@ -7,13 +7,17 @@ public class DamageSystem : MonoBehaviour
     void OnEnable()
     {
         ActionSystem.AttachPerformer<DealDamageGA>(DealDamagePerformer);
+        ActionSystem.AttachPerformer<HealGA>(HealPerformer);
     }
     void OnDisable()
     {
         ActionSystem.DetachPerformer<DealDamageGA>();
+        ActionSystem.DetachPerformer<HealGA>();
     }
 
     [SerializeField] private GameObject damageVFX;
+    [Tooltip("Tùy chọn: hiệu ứng hình ảnh khi hồi máu. Để trống thì không có VFX")]
+    [SerializeField] private GameObject healVFX;
 
     // Công thức sát thương tập trung ở một chỗ: Strength -> Weak -> Vulnerable
     // addStrength = false khi Amount đã gồm Strength (lá bài đã tính (Base + Strength) x hệ số nhân ở Effect).
@@ -67,6 +71,33 @@ public class DamageSystem : MonoBehaviour
 
             // Chết: CombatantView.Died -> EnemySystem tạo KillEnemyGA (một đường duy nhất).
             // Thắng/thua do GameFlowSystem chốt khi cả chuỗi hành động kết thúc.
+        }
+
+        // Hút máu: hồi cho người gây sát thương theo lượng máu thực sự đã làm mất (giáp chặn thì không được hút)
+        CombatantView caster = dealDamageGA.Caster;
+        if (dealDamageGA.LifestealPercent > 0 && caster != null && !caster.IsDead)
+        {
+            int lost = 0;
+            foreach (DamageResult r in dealDamageGA.Results) lost += r.HealthLost;
+            int heal = Mathf.CeilToInt(lost * dealDamageGA.LifestealPercent / 100f);
+            if (heal > 0) ActionSystem.Instance.AddReaction(new HealGA(heal, new() { caster }, caster));
+        }
+    }
+
+    private IEnumerator HealPerformer(HealGA healGA)
+    {
+        foreach (CombatantView target in healGA.Targets)
+        {
+            if (target == null || target.IsDead) continue;
+            int amount = healGA.PercentOfMax ? Mathf.CeilToInt(target.MaxHealth * healGA.Amount / 100f) : healGA.Amount;
+            int healed = target.Heal(amount);
+            healGA.TotalHealed += healed;
+            if (healed > 0 && healVFX != null)
+            {
+                GameObject vfx = Instantiate(healVFX, target.transform.position, Quaternion.identity);
+                Destroy(vfx, 2f);
+            }
+            yield return new WaitForSeconds(0.15f);
         }
     }
 }

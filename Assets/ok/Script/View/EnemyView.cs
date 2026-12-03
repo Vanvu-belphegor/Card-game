@@ -39,6 +39,8 @@ public class EnemyView : CombatantView
         var move = Brain.CurrentMove;
         var hero = HeroSystem.Instance != null ? HeroSystem.Instance.HeroView : null;
         if (move == null || hero == null || hero.IsDead) { intentView.Hide(); return; }
+        if (IsStunned) { intentView.ShowStatus("STUN", new Color(1f, 0.9f, 0.35f)); return; }
+        if (IsSilenced && move.HitCount > 0) { intentView.ShowStatus("SILENT", new Color(0.75f, 0.6f, 1f)); return; }
         int damage = DamageSystem.CalculateDamage(EnemyMoveData.BaseDamage(AttackPower, move.Multiplier), this, hero, true);
         intentView.Show(move, damage);
     }

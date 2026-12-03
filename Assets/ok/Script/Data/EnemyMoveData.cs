@@ -38,6 +38,7 @@ public class EnemyMoveData : ScriptableObject
     [InspectorName("Loại ý định")] public EnemyIntentType IntentType;
     [Min(0), InspectorName("Số nhát đánh")] public int Hits = 1;
     [Min(0), InspectorName("Hệ số sát thương")] public float DamageMultiplier = 1f;
+    [Min(0), InspectorName("Hút máu (%)"), Tooltip("Hồi lại % lượng máu thực sự làm Hero mất ở mỗi nhát đánh (giáp chặn thì không hút). 0 = không hút")] public int LifestealPercent;
     [InspectorName("Các bước hiệu ứng")] public List<MoveStep> Steps = new();
     [InspectorName("Tên hoạt ảnh"), Tooltip("Để trống: Attack nếu có đánh, Skill nếu không đánh. Tên phải khớp hồ sơ hoạt ảnh.")] public string AnimationName;
     [InspectorName("Hiệu ứng trước đòn đánh")] public bool EffectsFirst = true;

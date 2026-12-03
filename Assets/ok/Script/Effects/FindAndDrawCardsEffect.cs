@@ -4,6 +4,9 @@ using UnityEngine;
 // Tìm lá bài khớp bộ lọc (loại / nhãn / lá cụ thể) trong bộ bài và/hoặc bài bỏ rồi đưa lên tay.
 public class FindAndDrawCardsEffect : Effect
 {
+    // Thao tác trên bộ bài/tay của người chơi: địch không dùng được
+    public override EffectUsers Users => EffectUsers.Hero;
+
     [SerializeField] private CardFilter filter;
 
     [Tooltip("Vùng được tìm: tick Draw Pile (bộ bài) và/hoặc Discard Pile (bài bỏ)")]

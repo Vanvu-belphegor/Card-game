@@ -95,13 +95,14 @@ public class EnemyMoveBuilder : EditorWindow
                     int baseDamage = EnemyMoveData.BaseDamage(enemy.AttackPower, draftSO.FindProperty("DamageMultiplier").floatValue);
                     EditorGUILayout.LabelField("Sát thương gốc mỗi nhát", baseDamage.ToString());
                 }
+                DrawField("LifestealPercent", "Hút máu (% máu làm mất)");
                 DrawField("EffectsFirst", "Hiệu ứng trước đòn đánh");
             }
             else EditorGUILayout.HelpBox("Chiêu chỉ dùng hiệu ứng, không đánh.", MessageType.None);
         }
         using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox)) DrawEffects();
         draftSO.ApplyModifiedProperties();
-        EditorGUILayout.HelpBox("Hiệu ứng dùng trực tiếp các class Effect hiện có của game. Sát thương đi qua số nhát đánh để giữ AttackHeroGA và Perk phản đòn. Đặt số nhát = 0 nếu chỉ dùng hiệu ứng.", MessageType.Info);
+        EditorGUILayout.HelpBox("Hiệu ứng chạy qua CÙNG hệ thống với lá bài (PerformEffectGA), người tung là chính con địch này nên Sức mạnh/Yếu của nó được tính. Đòn đánh chính nên dùng \"Số nhát\" để giữ AttackHeroGA và Perk phản đòn; \"Gây sát thương\" trong hiệu ứng dùng cho sát thương phụ cố định. Đặt số nhát = 0 nếu chỉ dùng hiệu ứng.", MessageType.Info);
         var errors = MoveErrors(draft);
         foreach (string e in errors) EditorGUILayout.HelpBox(e, MessageType.Error);
         if (draft.EffectsFirst && draft.HitCount > 0 && draft.Steps != null && draft.Steps.Count > 0)
@@ -129,8 +130,47 @@ public class EnemyMoveBuilder : EditorWindow
         int idx = Mathf.Max(0, names.IndexOf(p.stringValue));
         p.stringValue = names[EditorGUILayout.Popup("Hoạt ảnh", idx, labels)];
     }
-    // Không tạo class Effect mới hay mẫu chiêu cứng. Chỉnh trực tiếp managed reference của Effect gốc.
-    private static bool IsSupported(Effect effect) => effect is AddStatusEffectEffect || effect is AddPerkEffect;
+    // Dùng chung hệ thống Effect với lá bài: effect nào khai báo dùng được cho Enemy thì chiêu địch dùng được.
+    private static bool IsSupported(Effect effect) => effect != null && (effect.Users & EffectUsers.Enemy) != 0;
+
+    // DealDamage/Lifesteal nhắm Hero; Choáng/Câm lặng/Yếu... lên Hero thì người soạn tự đổi ô "Nhắm vào"
+    private static MoveTarget DefaultTargetFor(Effect effect) => effect is DealDamageEffect ? MoveTarget.Hero : MoveTarget.Self;
+
+    private void ShowEffectMenu(int stepIndex, Type current, Rect rect)
+    {
+        var menu = new GenericMenu();
+        foreach (var c in EffectListUI.ChoicesFor(EffectUsers.Enemy))
+        {
+            Type t = c.Type;
+            menu.AddItem(new GUIContent(c.Path), t == current, () =>
+            {
+                draftSO.Update();
+                var effect = draftSO.FindProperty("Steps").GetArrayElementAtIndex(stepIndex).FindPropertyRelative("Effect");
+                effect.managedReferenceValue = EffectListUI.Create(t);
+                draftSO.ApplyModifiedProperties();
+                Repaint();
+            });
+        }
+        menu.DropDown(rect);
+    }
+
+    private void ShowAddMenu(Rect rect)
+    {
+        var menu = new GenericMenu();
+        foreach (var c in EffectListUI.ChoicesFor(EffectUsers.Enemy))
+        {
+            Type t = c.Type;
+            menu.AddItem(new GUIContent(c.Path), false, () =>
+            {
+                draftSO.Update();
+                Effect effect = EffectListUI.Create(t);
+                AppendEffect(draftSO.FindProperty("Steps"), DefaultTargetFor(effect), effect);
+                draftSO.ApplyModifiedProperties();
+                Repaint();
+            });
+        }
+        menu.DropDown(rect);
+    }
 
     private void DrawEffects()
     {
@@ -138,7 +178,7 @@ public class EnemyMoveBuilder : EditorWindow
         EditorGUILayout.LabelField("3. Các hiệu ứng của chiêu", EditorStyles.boldLabel);
         var steps = draftSO.FindProperty("Steps");
         if (steps.arraySize == 0)
-            EditorGUILayout.HelpBox("Chưa có hiệu ứng. Chọn + Thêm trạng thái hoặc + Thêm Perk để dùng Effect có sẵn của game. Không cần tạo một loại chiêu mới.", MessageType.Info);
+            EditorGUILayout.HelpBox("Chưa có hiệu ứng. Bấm \"+ Thêm hiệu ứng\": danh sách giống hệt lá bài, chỉ ẩn các hiệu ứng riêng của Hero (rút bài, tìm bài...).", MessageType.Info);
         int remove = -1, moveFrom = -1, moveTo = -1;
         for (int i = 0; i < steps.arraySize; i++)
         {
@@ -158,60 +198,18 @@ public class EnemyMoveBuilder : EditorWindow
                 var target = step.FindPropertyRelative("Target");
                 target.intValue = EditorGUILayout.Popup("Nhắm vào", Mathf.Clamp(target.intValue, 0, 2), new[] { "Người chơi (Hero)", "Bản thân (Self)", "Cả đội địch (AllAllies)" });
                 var current = effect.managedReferenceValue as Effect;
-                int idx = current == null ? 0 : current is AddStatusEffectEffect ? 1 : current is AddPerkEffect ? 2 : 3;
-                string[] labels = idx == 3
-                    ? new[] { "Chọn hiệu ứng...", "Thêm trạng thái (AddStatusEffectEffect)", "Thêm Perk (AddPerkEffect)", "Không hỗ trợ: " + current.GetType().Name }
-                    : new[] { "Chọn hiệu ứng...", "Thêm trạng thái (AddStatusEffectEffect)", "Thêm Perk (AddPerkEffect)" };
-                int next = EditorGUILayout.Popup("Làm gì", idx, labels);
-                if (next != idx)
-                {
-                    effect.managedReferenceValue = next == 1 ? (Effect)new AddStatusEffectEffect() : next == 2 ? new AddPerkEffect() : null;
-                    draftSO.ApplyModifiedProperties();
-                    // Cấu trúc property thay đổi sau khi đổi kiểu managed reference.
-                    GUIUtility.ExitGUI();
-                }
-                if (idx == 1 || idx == 2) DrawEffectFields(effect);
-                else if (idx == 3) EditorGUILayout.HelpBox("Effect này không phù hợp với chiêu địch. Hãy chọn loại khác.", MessageType.Warning);
+                Rect pick = EditorGUILayout.GetControlRect();
+                pick = EditorGUI.PrefixLabel(pick, new GUIContent("Làm gì"));
+                if (GUI.Button(pick, EffectListUI.LabelOf(current?.GetType()), EditorStyles.popup)) ShowEffectMenu(i, current?.GetType(), pick);
+                if (current != null && !IsSupported(current)) EditorGUILayout.HelpBox("Effect này chỉ dành cho lá bài của Hero (vd: rút bài), địch không dùng được. Hãy chọn loại khác.", MessageType.Warning);
+                else if (current != null) EffectListUI.DrawFields(effect);
             }
         }
         if (remove >= 0) { steps.DeleteArrayElementAtIndex(remove); draftSO.ApplyModifiedProperties(); GUIUtility.ExitGUI(); }
         if (moveFrom >= 0) { steps.MoveArrayElement(moveFrom, moveTo); draftSO.ApplyModifiedProperties(); GUIUtility.ExitGUI(); }
-        using (new EditorGUILayout.HorizontalScope())
-        {
-            if (GUILayout.Button("+ Thêm trạng thái", GUILayout.Height(26)))
-            {
-                AppendEffect(steps, MoveTarget.Self, new AddStatusEffectEffect());
-                draftSO.ApplyModifiedProperties(); GUIUtility.ExitGUI();
-            }
-            if (GUILayout.Button("+ Thêm Perk", GUILayout.Height(26)))
-            {
-                AppendEffect(steps, MoveTarget.Self, new AddPerkEffect());
-                draftSO.ApplyModifiedProperties(); GUIUtility.ExitGUI();
-            }
-        }
+        Rect addRect = EditorGUILayout.GetControlRect(false, 26);
+        if (GUI.Button(addRect, "+ Thêm hiệu ứng  ▾")) ShowAddMenu(addRect);
         DrawCopyFromCard(steps);
-    }
-
-    private static void DrawEffectFields(SerializedProperty effect)
-    {
-        var child = effect.Copy();
-        var end = effect.GetEndProperty();
-        bool enter = true;
-        while (child.NextVisible(enter) && !SerializedProperty.EqualContents(child, end) && child.depth > effect.depth)
-        {
-            enter = false;
-            string label = child.name switch
-            {
-                "statusEffectType" => "Loại trạng thái",
-                "stackCount" => "Số cộng dồn",
-                "perkData" => "Perk",
-                "allowDuplicate" => "Cho phép trùng Perk",
-                "overrideDuration" => "Ghi đè thời hạn",
-                "duration" => "Thời hạn",
-                _ => child.displayName
-            };
-            EditorGUILayout.PropertyField(child, new GUIContent(label, child.tooltip), true);
-        }
     }
 
     private static void AppendEffect(SerializedProperty steps, MoveTarget target, Effect effect)
@@ -235,7 +233,7 @@ public class EnemyMoveBuilder : EditorWindow
         var options = CompatibleEffects(sourceCard);
         if (options.Count == 0)
         {
-            EditorGUILayout.LabelField("Không có hiệu ứng trạng thái hoặc Perk để sao chép.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Lá bài không có hiệu ứng nào địch dùng được để sao chép.", EditorStyles.wordWrappedMiniLabel);
             return;
         }
         sourceEffectIndex = EditorGUILayout.Popup("Hiệu ứng nguồn", Mathf.Clamp(sourceEffectIndex, 0, options.Count - 1), options.Select(x => x.label).ToArray());
@@ -309,7 +307,8 @@ public class EnemyMoveBuilder : EditorWindow
             {
                 var step = m.Steps[i];
                 if (step == null || step.Effect == null) errors.Add($"Bước {i + 1}: thiếu hiệu ứng.");
-                else if (!IsSupported(step.Effect)) errors.Add($"Bước {i + 1}: Effect không được hỗ trợ.");
+                else if (step.Effect is SummonEffect summon && (summon.Spawn == null || summon.Spawn.Enemy == null)) errors.Add($"Bước {i + 1}: Triệu hồi chưa chọn EnemyData.");
+                else if (!IsSupported(step.Effect)) errors.Add($"Bước {i + 1}: {step.Effect.GetType().Name} chỉ dành cho Hero, địch không dùng được.");
             }
         return errors;
     }

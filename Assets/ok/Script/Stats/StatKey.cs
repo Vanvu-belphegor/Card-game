@@ -5,7 +5,8 @@ public enum StatKind
     All,            // chỉ dùng làm "phạm vi" của modifier: áp dụng cho mọi chỉ số
     Damage,
     DrawCount,
-    StatusStacks    // số stack của một status (xem StatKey.Status)
+    StatusStacks,   // số stack của một status (xem StatKey.Status)
+    Heal            // lượng hồi máu
 }
 
 // Khóa định danh một chỉ số. Gộp StatKind với StatusEffectType để KHÔNG phải
@@ -24,6 +25,7 @@ public readonly struct StatKey : IEquatable<StatKey>
     public static readonly StatKey All = new(StatKind.All, null);
     public static readonly StatKey Damage = new(StatKind.Damage, null);
     public static readonly StatKey DrawCount = new(StatKind.DrawCount, null);
+    public static readonly StatKey Heal = new(StatKind.Heal, null);
     public static StatKey Stacks(StatusEffectType type) => new(StatKind.StatusStacks, type);
 
     // Modifier có phạm vi `scope` thì tác động lên chỉ số này khi:
@@ -39,6 +41,7 @@ public readonly struct StatKey : IEquatable<StatKey>
             {
                 case StatKind.Damage: return "damage";
                 case StatKind.DrawCount: return "draw";
+                case StatKind.Heal: return "heal";
                 case StatKind.StatusStacks: return Status.Value.ToString().ToLowerInvariant();
                 default: return "all";
             }

@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c79d9c53a234453bb13598ba1405e50, type: 3}
+  m_Name: Dark Elf Queen_Animation
+  m_EditorClassIdentifier: 
+  Entries:
+  - Name: Idle
+    Frames:
+    - {fileID: 399968810, guid: 37bd55e5897ecf342b2b56491d542c4e, type: 3}
+    - {fileID: -1661039820, guid: 37bd55e5897ecf342b2b56491d542c4e, type: 3}
+    - {fileID: -1390501471, guid: 37bd55e5897ecf342b2b56491d542c4e, type: 3}
+    - {fileID: -743054026, guid: 37bd55e5897ecf342b2b56491d542c4e, type: 3}
+    - {fileID: -1406282082, guid: 37bd55e5897ecf342b2b56491d542c4e, type: 3}
+    - {fileID: 1849873991, guid: 37bd55e5897ecf342b2b56491d542c4e, type: 3}
+    - {fileID: -1144157489, guid: 37bd55e5897ecf342b2b56491d542c4e, type: 3}
+    Fps: 10
+    Loop: 1
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: attack
+    Frames:
+    - {fileID: 950887615, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 50293579, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 1563504244, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: -1740337011, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 1447500724, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 1501584120, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: -1775985378, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: -28122372, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 886353335, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 365351908, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 1672364803, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 402493195, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: -62832386, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 164427442, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: 199485681, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    - {fileID: -1226367570, guid: b014eb0afa187344d9d8ff6fd12bae02, type: 3}
+    Fps: 10
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: trieu hoi
+    Frames:
+    - {fileID: 1205731526, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: -1585767955, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: -1193170383, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 1356125784, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 145995403, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: -1756007016, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: -387070945, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 1182084330, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 896982350, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: -1293126349, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 346353041, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 480975677, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 580159904, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 506650481, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: 569337576, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    - {fileID: -1625555445, guid: 107fe0e0424733e40a3d7f4e95c7cf70, type: 3}
+    Fps: 10
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: Talk
+    Frames:
+    - {fileID: -1766308750, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: 1094859425, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: 664637257, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: -288766334, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: 47595430, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: -1438352005, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: 1149963609, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: -1456810198, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: -111469775, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: -812491444, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: 981074391, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    - {fileID: 50521633, guid: f02d17ab5a212484bbd8c2087afc48d0, type: 3}
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: bi thuong
+    Frames:
+    - {fileID: 951642609, guid: a3163d49e30e1ff428a69230c306d952, type: 3}
+    - {fileID: 757160101, guid: a3163d49e30e1ff428a69230c306d952, type: 3}
+    - {fileID: -815409064, guid: a3163d49e30e1ff428a69230c306d952, type: 3}
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  - Name: dead
+    Frames:
+    - {fileID: 897602745, guid: a3163d49e30e1ff428a69230c306d952, type: 3}
+    - {fileID: 596637327, guid: a3163d49e30e1ff428a69230c306d952, type: 3}
+    - {fileID: 1270394716, guid: a3163d49e30e1ff428a69230c306d952, type: 3}
+    - {fileID: -622295127, guid: a3163d49e30e1ff428a69230c306d952, type: 3}
+    - {fileID: 1503213549, guid: a3163d49e30e1ff428a69230c306d952, type: 3}
+    Fps: 12
+    Loop: 0
+    HoldLastFrame: 0
+    HitPoint: 0.5
+  CardRules: []

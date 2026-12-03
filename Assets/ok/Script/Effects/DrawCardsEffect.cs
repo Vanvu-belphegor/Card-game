@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class DrawCardsEffect : Effect
 {
+    // Thao tác trên bộ bài/tay của người chơi: địch không dùng được
+    public override EffectUsers Users => EffectUsers.Hero;
+
     [SerializeField] private int drawAmount;
     public override GameAction GetGameAction(List<CombatantView> targets, CombatantView caster)
     {

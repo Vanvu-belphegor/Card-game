@@ -15,7 +15,9 @@ public class DealDamageEffect : Effect
         // (Base + Strength) x hệ số nhân: Strength là Flat nên được cộng trước khi nhân
         EffectContext full = context.With(StatSources.FromCaster(caster));
         int amount = full.Calc(StatKey.Damage, damageAmount);
-        return new DealDamageGA(amount, targets, caster, DamageContext.ForCard(damageType)) { IncludesStrength = true };
+        // Địch dùng chiêu gây sát thương: nguồn là EnemyAttack (để Perk lọc theo nguồn hiểu đúng), không phải Card
+        DamageSource source = caster is EnemyView ? DamageSource.EnemyAttack : DamageSource.Card;
+        return new DealDamageGA(amount, targets, caster, DamageContext.FromSourceAndType(source, damageType)) { IncludesStrength = true };
     }
 
     public override bool TryGetStat(out StatKey key, out int baseValue)

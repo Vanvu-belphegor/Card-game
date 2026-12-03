@@ -27,6 +27,10 @@ public static class CardTagSetup
         ("MultiplyCardPowerEffect", new string[0]), // cố ý không có nhãn
         ("FindAndDrawCardsEffect",  new string[0]), // cố ý không có nhãn
         ("AddPerkEffect",           new string[0]), // cố ý không có nhãn
+        ("HealEffect",              new string[0]), // cố ý không có nhãn
+        ("SummonEffect",            new string[0]), // chỉ địch dùng, không có nhãn
+        ("Status:STUN",             new[] { "Debuff" }),
+        ("Status:SILENCE",          new[] { "Debuff" }),
     };
 
     [MenuItem("Tools/Card Tags/Create Default Tags And Rules")]

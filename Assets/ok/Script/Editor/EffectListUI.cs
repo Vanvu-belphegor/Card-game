@@ -33,6 +33,9 @@ public static class EffectListUI
         ("DealDamageEffect",         "Chiến đấu", "Gây sát thương"),
         ("AddStatusEffectEffect",    "Chiến đấu", "Thêm trạng thái (Giáp, Cháy, Độc...)"),
         ("AddPerkEffect",            "Chiến đấu", "Thêm Perk"),
+        ("HealEffect",               "Chiến đấu", "Hồi máu"),
+        ("LifestealEffect",          "Chiến đấu", "Gây sát thương và hút máu"),
+        ("SummonEffect",             "Chiến đấu", "Triệu hồi địch"),
         ("DrawCardsEffect",          "Bài",       "Rút bài"),
         ("FindAndDrawCardsEffect",   "Bài",       "Tìm bài đưa lên tay"),
         ("MultiplyCardPowerEffect",  "Bài",       "Nhân sức mạnh lá khác trong tay"),
@@ -54,6 +57,14 @@ public static class EffectListUI
         ["statusEffectType"] = ("Loại trạng thái", ""),
         ["stackCount"]       = ("Số stack", "Số stack gốc của trạng thái"),
         ["perkData"]         = ("Perk", ""),
+        ["healAmount"]       = ("Lượng hồi", "Số máu hồi (hoặc % máu tối đa nếu bật ô bên dưới)"),
+        ["percentOfMaxHealth"] = ("Hồi theo % máu tối đa", "Bật: Lượng hồi là % máu tối đa của từng mục tiêu"),
+        ["lifestealPercent"] = ("Hút máu (%)", "Hồi lại % lượng máu thực sự làm mục tiêu mất (giáp chặn thì không hút)"),
+        ["spawn"]            = ("Địch được triệu hồi", "Chọn EnemyData; có thể ghi đè máu, sát thương, giáp, perk riêng"),
+        ["count"]            = ("Số lượng", "Số địch triệu hồi mỗi lần"),
+        ["damageType"]       = ("Loại sát thương", "Physical/Magical nhận Strength-Weak-Vulnerable; True bỏ qua giáp và mọi hệ số"),
+        ["overrideDuration"] = ("Ghi đè thời hạn", "Bật: bỏ qua thời hạn trong PerkData, dùng thời hạn bên dưới"),
+        ["duration"]         = ("Thời hạn", ""),
         ["allowDuplicate"]   = ("Cho phép nhận trùng", "Tắt: đã có perk này rồi thì không nhận thêm. Bật: nhận thêm một bản nữa"),
         ["filter"]           = ("Bộ lọc bài (để trống = mọi lá)", "Chỉ những lá khớp bộ lọc mới bị tác động"),
         ["zones"]            = ("Tìm ở đâu", "Tick vùng được phép tìm bài"),
@@ -72,6 +83,7 @@ public static class EffectListUI
     {
         ["ARMOR"] = "Giáp", ["BURN"] = "Cháy (Burn)", ["POISON"] = "Độc (Poison)", ["STRENGTH"] = "Sức mạnh",
         ["WEAK"] = "Yếu (Weak)", ["VULNERABLE"] = "Dễ tổn thương",
+        ["STUN"] = "Choáng (Stun)", ["SILENCE"] = "Câm lặng (Silence)",
         ["Random"] = "Ngẫu nhiên", ["PlayerChoice"] = "Người chơi chọn",
         ["None"] = "Không lọc", ["Attack"] = "Tấn công", ["Skill"] = "Kỹ năng", ["Power"] = "Năng lực",
     };
@@ -327,13 +339,45 @@ public static class EffectListUI
     }
 
     // ═════════════════════════════════════════════════════════════════
+    //  API DÙNG CHUNG (EnemyMoveBuilder và các cửa sổ khác gọi, để mọi nơi cùng một danh sách + cùng cách vẽ)
+    // ═════════════════════════════════════════════════════════════════
+    public struct EffectChoice
+    {
+        public Type Type;
+        public string Group;
+        public string Label;
+        public string Path => Group + "/" + Label;
+    }
+
+    // Danh sách effect (đã Việt hóa, đã nhóm) mà `users` được phép dùng. Effect mới tự xuất hiện, không cần sửa menu.
+    public static List<EffectChoice> ChoicesFor(EffectUsers users)
+    {
+        var list = new List<EffectChoice>();
+        foreach (EffectOption o in EffectOptions())
+        {
+            try
+            {
+                var probe = (Effect)Activator.CreateInstance(o.Type);
+                if ((probe.Users & users) == 0) continue;
+            }
+            catch (Exception) { continue; }
+            list.Add(new EffectChoice { Type = o.Type, Group = o.Group, Label = o.Label });
+        }
+        return list;
+    }
+
+    public static string LabelOf(Type effectType) => effectType == null ? "— chọn hiệu ứng —" : EffectLabel(effectType);
+    public static Effect Create(Type effectType) => (Effect)NewEffect(effectType);
+    public static void DrawFields(SerializedProperty effect) => DrawEffectFields(effect);
+
+    // ═════════════════════════════════════════════════════════════════
     //  MENU
     // ═════════════════════════════════════════════════════════════════
     private static void ShowEffectMenu(SerializedObject so, SerializedProperty pManual, SerializedProperty pOther,
         bool manual, int index, Type current, Rect rect)
     {
         var menu = new GenericMenu();
-        foreach (EffectOption o in EffectOptions())
+        foreach (EffectChoice o in ChoicesFor(EffectUsers.Hero)) // lá bài: ẩn hiệu ứng chỉ dành cho địch (Triệu hồi)
         {
             Type t = o.Type;
             menu.AddItem(new GUIContent(o.Path), t == current, () =>
@@ -378,12 +422,17 @@ public static class EffectListUI
         Add("Trạng thái/Sức mạnh (cho bản thân)", typeof(AddStatusEffectEffect), typeof(HeroTM), Status(StatusEffectType.STRENGTH));
 
         // Trạng thái bất lợi: lên địch
-        foreach (StatusEffectType s in new[] { StatusEffectType.BURN, StatusEffectType.POISON, StatusEffectType.WEAK, StatusEffectType.VULNERABLE })
+        foreach (StatusEffectType s in new[] { StatusEffectType.BURN, StatusEffectType.POISON, StatusEffectType.WEAK, StatusEffectType.VULNERABLE, StatusEffectType.STUN, StatusEffectType.SILENCE })
         {
             string n = StatusVi(s);
             Add($"Trạng thái/{n} (lên địch)/Người chơi kéo vào địch", typeof(AddStatusEffectEffect), null, Status(s));
             Add($"Trạng thái/{n} (lên địch)/Tất cả kẻ địch", typeof(AddStatusEffectEffect), typeof(AllEnemiesTM), Status(s));
         }
+
+        // Hồi máu / hút máu
+        Add("Hồi máu/Hồi máu (cho bản thân)", typeof(HealEffect), typeof(HeroTM), null);
+        Add("Hồi máu/Hút máu/Người chơi kéo vào địch", typeof(LifestealEffect), null, o => SetField(o, "damageAmount", 5));
+        Add("Hồi máu/Hút máu/Một kẻ địch ngẫu nhiên", typeof(LifestealEffect), typeof(RandomEnemyTM), o => SetField(o, "damageAmount", 5));
 
         Add("Bài/Rút bài", typeof(DrawCardsEffect), typeof(NoTM), o => SetField(o, "drawAmount", 1));
         Add("Bài/Tìm bài đưa lên tay", typeof(FindAndDrawCardsEffect), typeof(NoTM), null);
@@ -571,10 +620,17 @@ public static class EffectListUI
         if (target is AllEnemiesTM) suffix = " cho tất cả kẻ địch";
         else if (target is RandomEnemyTM) suffix = " cho một kẻ địch ngẫu nhiên";
 
+        if (effect is LifestealEffect steal && effect.TryGetStat(out _, out int stealDamage))
+            return $"Gây {stealDamage} sát thương{suffix} và hồi {steal.LifestealPercent}% lượng máu làm mất";
+        if (effect is HealEffect heal && heal.PercentOfMaxHealth)
+            return $"Hồi {heal.HealAmount}% máu tối đa";
+
         if (effect.TryGetStat(out StatKey key, out int value))
         {
             switch (key.Kind)
             {
+                case StatKind.Heal:
+                    return $"Hồi {value} máu";
                 case StatKind.Damage:
                     return $"Gây {value} sát thương{suffix}";
                 case StatKind.DrawCount:
@@ -597,6 +653,7 @@ public static class EffectListUI
             case "FindAndDrawCardsEffect": return "Tìm bài và đưa lên tay";
             case "MultiplyCardPowerEffect": return "Nhân sức mạnh các lá khác trong tay";
             case "AddPerkEffect": return "Nhận một Perk";
+            case "SummonEffect": return "Triệu hồi địch";
             default: return EffectLabel(effect.GetType());
         }
     }

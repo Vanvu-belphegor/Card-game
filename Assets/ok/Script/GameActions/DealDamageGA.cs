@@ -11,6 +11,9 @@ public class DealDamageGA : GameAction, IHaveCaster
     // DamageSystem sẽ không cộng Strength lần nữa. Địch đánh Hero để false nên vẫn cộng như cũ.
     public bool IncludesStrength { get; set; }
 
+    // Hút máu: % lượng máu THỰC SỰ mất của mục tiêu (không tính phần giáp chặn) được hồi lại cho người gây sát thương. 0 = không hút.
+    public int LifestealPercent { get; set; }
+
     // Nguồn + loại + quy tắc xử lý của sát thương này. Mặc định = đòn đánh thường từ lá bài (như trước đây).
     public DamageContext Context { get; set; } = DamageContext.Default;
 

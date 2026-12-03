@@ -48,6 +48,16 @@ public class EnemyIntentView : MonoBehaviour
         if (icon != null) icon.enabled = false;
         if (amountText != null) amountText.enabled = false;
     }
+    // Thay ý định bằng một chữ trạng thái (vd "STUN"): chiêu dự kiến sẽ không được thực hiện
+    public void ShowStatus(string code, Color color)
+    {
+        if (icon != null) icon.enabled = false;
+        if (amountText == null) return;
+        amountText.text = code;
+        amountText.color = color;
+        amountText.enabled = true;
+        if (autoCreated) amountText.transform.localPosition = new Vector3(0f, 0, -0.02f);
+    }
     public void Show(EnemyMoveData move, int perHit)
     {
         if (move == null) { Hide(); return; }

@@ -88,6 +88,17 @@ public class CombatantView : MonoBehaviour
         }
         return new DamageResult { Target = this, Amount = damageAmount, Absorbed = absorbedTotal, HealthLost = healthLost, Killed = killed };
     }
+    // Hồi máu, trả về lượng thực sự hồi được (đã chặn ở máu tối đa). Người đã chết không hồi được.
+    public int Heal(int amount)
+    {
+        if (IsDead || amount <= 0 || CurrentHealth >= MaxHealth) return 0;
+        int before = CurrentHealth;
+        CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + amount);
+        UpdateHealthText();
+        return CurrentHealth - before;
+    }
+    public bool IsStunned => GetStatusEffectStacks(StatusEffectType.STUN) > 0;
+    public bool IsSilenced => GetStatusEffectStacks(StatusEffectType.SILENCE) > 0;
     public void AddStatusEffect(StatusEffectType type, int stackCount)
     {
         if (statusEffects.ContainsKey(type)) statusEffects[type] += stackCount;

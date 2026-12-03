@@ -11,6 +11,7 @@ using Object = UnityEngine.Object;
 public class CombatantAnimationBuilder : EditorWindow
 {
     private ScriptableObject character;
+    private readonly CombatantSizeTab sizeTab = new();
     private P source, draft;
     private int tab, selected;
     private Vector2 scroll;
@@ -48,7 +49,7 @@ public class CombatantAnimationBuilder : EditorWindow
     {
         if (draft == null) NewDraft(null);
         EditorGUILayout.LabelField("Trình tạo hoạt ảnh nhân vật", EditorStyles.boldLabel);
-        tab = GUILayout.Toolbar(tab, new[] { "Thiết lập", "Hoạt ảnh", "Quy tắc", "Kiểm tra" });
+        tab = GUILayout.Toolbar(tab, new[] { "Thiết lập", "Hoạt ảnh", "Quy tắc", "Kiểm tra", "Kích thước" });
         scroll = EditorGUILayout.BeginScrollView(scroll);
         switch (tab)
         {
@@ -56,6 +57,7 @@ public class CombatantAnimationBuilder : EditorWindow
             case 1: DrawAnimations(); break;
             case 2: DrawRules(draft); break;
             case 3: DrawValidation(); break;
+            case 4: sizeTab.Draw(character, draft); break;
         }
         EditorGUILayout.EndScrollView();
         if (!string.IsNullOrEmpty(status)) EditorGUILayout.HelpBox(status, MessageType.Info);

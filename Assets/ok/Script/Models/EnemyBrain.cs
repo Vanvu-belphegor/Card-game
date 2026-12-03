@@ -10,7 +10,7 @@ public sealed class EnemyBrain : IDisposable
     private readonly EnemyMoveData opening, fallback;
     private readonly int maxRepeat;
     private int sequenceIndex, repeats;
-    private bool planned;
+    private bool planned, postponed;
     public EnemyMoveData CurrentMove { get; private set; }
     public bool HasPlan => planned;
     public bool IsLegacy => moves.Count == 0 && opening == null;
@@ -30,8 +30,16 @@ public sealed class EnemyBrain : IDisposable
         fallback.DisplayName = "Tấn công";
     }
     public EnemyMoveData Fallback => fallback;
+    // Chiêu dự kiến chưa dùng được (vd bị Choáng): lần lên kế hoạch kế tiếp GIỮ NGUYÊN chiêu này thay vì bỏ phí nó
+    public void Postpone() { if (planned && CurrentMove != null) postponed = true; }
     public void PlanNext()
     {
+        if (postponed)
+        {
+            postponed = false;
+            IntentChanged?.Invoke();
+            return;
+        }
         EnemyMoveData next;
         if (!planned && opening != null) next = opening;
         else if (moves.Count == 0) next = fallback;

@@ -60,7 +60,7 @@ public class CardView : MonoBehaviour
 
     void OnMouseDown()
     {
-        if (InteractionLocked || !Interactions.Instance.PlayerCanInteract()) return;
+        if (InteractionLocked || !Interactions.Instance.PlayerCanInteract() || !PlayRules.CanPlay(Card)) return;
         if (Card.ManualTargetEffect != null)
         {
             ManualTargetSystem.Instance.StartTargeting(transform.position);
@@ -79,14 +79,14 @@ public class CardView : MonoBehaviour
 
     void OnMouseDrag()
     {
-        if (InteractionLocked || !Interactions.Instance.PlayerCanInteract()) return;
+        if (InteractionLocked || !Interactions.Instance.PlayerCanInteract() || !PlayRules.CanPlay(Card)) return;
         if (Card.ManualTargetEffect != null) return;
         transform.position = MouseUtil.GetMousePositionInWorldSpace(-1);
     }
 
     void OnMouseUp()
     {
-        if (InteractionLocked || !Interactions.Instance.PlayerCanInteract()) return;
+        if (InteractionLocked || !Interactions.Instance.PlayerCanInteract() || !PlayRules.CanPlay(Card)) return;
         if (Card.ManualTargetEffect != null)
         {
             EnemyView target = ManualTargetSystem.Instance.EndTargeting(MouseUtil.GetMousePositionInWorldSpace(-1));
